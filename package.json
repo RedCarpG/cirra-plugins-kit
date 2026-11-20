@@ -1,0 +1,56 @@
+{
+  "name": "cirra-plugin-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared tooling for Cirra plugin repos: plugin API types, build/pack/dist CLI, shared tsconfig and vitest config",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "cirra-kit": "bin/cirra-kit.mjs"
+  },
+  "exports": {
+    ".": "./lib/index.mjs",
+    "./api": "./api/plugin-api.ts",
+    "./api/*": "./api/*.ts",
+    "./checks": "./lib/checks.ts",
+    "./dist-index": "./lib/dist-index.ts",
+    "./vitest": "./config/vitest.mjs",
+    "./vitest-balance": "./config/vitest-balance.mjs",
+    "./tsconfig.json": "./tsconfig.base.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "api/",
+    "bin/",
+    "config/",
+    "lib/",
+    "templates/",
+    "tsconfig.base.json"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "sync-api": "node bin/cirra-kit.mjs sync-api",
+    "check-api": "node bin/cirra-kit.mjs check-api"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2"
+  },
+  "peerDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.5"
+  },
+  "peerDependenciesMeta": {
+    "@types/node": { "optional": true },
+    "typescript": { "optional": true },
+    "vitest": { "optional": true }
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.5"
+  }
+}

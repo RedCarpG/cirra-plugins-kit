@@ -1,0 +1,243 @@
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-schema.ts，提交 39057813c01a1507a3c38af8b48651951d9592e6。
+// ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再 npm run sync-api。
+// 设置描述：所有模块共用的格式（docs/extensions.md §3）。v0.13 的通知模组是第一个用它的 Cirra 模块；
+// v0.14 的托盘、设置窗口都只认这个格式。前端用 `import type` 引用。
+//
+// 托盘只画得了开关、单选、按钮（各模块先整理好再给它）；设置窗口画全部类型（docs/settings-window.md §3）。
+
+export interface SettingOption {
+  id: string;
+  label: string;
+  /** 选择器（picker）里每格名字下面的小字（v0.25 第②步）。 */
+  detail?: string;
+  /** 选择器里每格的图：站内路径或者扩展包的 cirrapack 地址。没有就画名字的头一个字。 */
+  image?: string;
+  /**
+   * 几个选项合成选择器里的一格（docs/thumbnails.md）：`group` 一样的放在一起，格子上写 `groupLabel`，点开是一排按钮，
+   * 每个写 `variant`（「半身」「全身」）。菜单里一格也只占一行（点了换到这个人物最近用的那种）。
+   */
+  group?: string;
+  groupLabel?: string;
+  variant?: string;
+  /** 「▶ 试听」用哪个声音（v0.25 第③步：声音的总选择，选项 id 是「引擎|声音」，试听只要声音）。没写就用 id。 */
+  preview?: string;
+  /** 普通下拉框里归到哪一类（连着的同一类放在一个小标题下面）。 */
+  category?: string;
+}
+
+interface ItemBase {
+  id: string;
+  label: string;
+  /** 灰色说明。 */
+  help?: string;
+  /** 名字下面一个能点开的小按钮（「权限 ⌄」），点开在这一项下面列出这几行。设置窗口才画，托盘、简易设置不管。 */
+  details?: { label: string; lines: string[] };
+  /** 这一项上面的小标题（一张卡片里分几块时）。 */
+  heading?: string;
+  /** 归到这一段的哪一步（段写了 `steps` 时，接口 1.22，docs/settings-subpages.md B3；数字框、滑杆的 `step` 是每格多少，别混）。 */
+  inStep?: string;
+  /** 归到哪一组：连着的同一组收进一张能展开的卡片（台词按来源分）。 */
+  group?: string;
+  /** 现在用不上：看得到，变暗、选不了。 */
+  disabled?: boolean;
+  /** 放进快捷设置（v0.14）。 */
+  quick?: boolean;
+  /**
+   * 改了以后她不说（docs/settings-announce.md）：改了马上看得见效果、或者会来回调的（大小、位置、样子），
+   * 说「改好了」是多余的。没写的照常说。
+   */
+  announce?: boolean;
+  /** 放进简易设置窗口（v0.25 第②步，docs/settings-v2.md §3.4）：新人最常改的一两项。没写的只在详细设置里。 */
+  basic?: boolean;
+  /** 简易设置里名字下面那一句（大白话，docs/simple-links.md）；详细设置里用 help。 */
+  basicHelp?: string;
+  /**
+   * 要你处理（docs/attention.md）：这一项现在不对、要你去弄一下（hook 没装、没登录、API key 没填、没连上）。
+   * 设置窗口里标黄点；模块关着、不是你要用的就别标。
+   */
+  attention?: boolean;
+  /** 名字前面的符号（v0.14：🔕 免打扰、🔊 朗读），把有关联的设置连在一起；没有就用模块的。 */
+  icon?: string;
+  /** 设置窗口里在名字旁边放「详细 ›」，跳到这一栏（模块，或者「模块/子栏」），比如通知里 Claude Code 跳到它的联动页。托盘不管。 */
+  link?: string;
+  /** 那个链接上写什么（默认「详细 ›」）；比如没填 key 时写「去填密钥 ›」跳到【扩展 ▸ 连接的账号】（2026-11-12）。 */
+  linkLabel?: string;
+  /** 别的项是这些值时才显示，比如 { "dnd.quiet": true }。 */
+  visibleIf?: Record<string, boolean | string | string[]>;
+  /**
+   * 聊天里让她改这一项时（docs/chat-settings.md §2.3）：direct 直接改、ask 先在气泡里问、no 聊天里不能改。
+   * 没写的：主线模块里能填值的类型（开关、单选、数字、滑杆、文字、颜色）直接改，插件那一栏的先问，别的类型不能改。
+   */
+  chat?: "direct" | "ask" | "no";
+}
+
+/** 按钮要填的东西（设置窗口里弹一个小表单）。 */
+/** 点了先选一个文件（docs/plugins.md §9.18「从文件装…」）：设置窗口弹出选文件的框，选好的路径放进 inputs 的 path。 */
+export interface PickFile {
+  title: string;
+  /** 文件类型的名字（「Cirra 插件」）和扩展名（不带点）。 */
+  name: string;
+  extensions: string[];
+  /** 选文件夹（笔记文件夹，docs/notes.md）：extensions 不管。 */
+  directory?: boolean;
+}
+
+export interface ActionInput {
+  id: string;
+  /** password：填了以后不显示出来（v0.18：API key）。 */
+  type: "text" | "number" | "select" | "password";
+  label: string;
+  help?: string;
+  optional?: boolean;
+  /** type 是 select 时的选项（比如「添加模型」选哪个引擎）。选项的 detail：选中时写在下拉框下面（网址能点）。 */
+  options?: SettingOption[];
+  /**
+   * 下拉框说明挪到这一项下面（接口 1.13）：写同一个表单里一个下拉框的 id，那个下拉框选中项的 detail 改写在这一项下面
+   * （比如「哪家」的授权码怎么拿，写在密码框下面）。不写就在下拉框下面。
+   */
+  hintFrom?: string;
+}
+
+/** 一个操作：表格每行的（rowActions）、表上的（actions）、单独的按钮。 */
+export interface ActionDef {
+  id: string;
+  label: string;
+  inputs?: ActionInput[];
+  /** 做之前先问一句。 */
+  confirm?: string;
+  /** 先选一个文件（路径放进 inputs 的 path）。 */
+  pickFile?: PickFile;
+  /** 这一页最常用的按钮：强调色实心。 */
+  primary?: boolean;
+  /** 点了顺便打开同一模块的这一段（合着的卡片）。 */
+  opens?: string;
+  /** 只是听听、看看，不改设置（念法的「试听」「试一句…」）：做完她不说「改好了」。 */
+  quiet?: boolean;
+}
+
+/** 表格的一行。`actions` 是这一行能做的操作（ActionDef 的 id），`params` 做的时候一起交回模块。 */
+export interface ListRow {
+  id: string;
+  label: string;
+  /** 灰色的第二行，比如状态、大小。 */
+  detail?: string;
+  actions?: string[];
+  params?: Record<string, unknown>;
+}
+
+/** 台词表的一行（docs/lines.md §7）：一句话、什么情境说、换什么表情。 */
+export interface LineRow {
+  text: string;
+  /** 情境（lines.ts 的 WHENS）；不写是「总是」。 */
+  when?: string;
+  /** 表情；不写是跟着这种通知。 */
+  emotion?: string;
+  /** 让 Claude 新写的、还没留下的（标「新」，留下了才存）。 */
+  fresh?: boolean;
+}
+
+export type SettingItem =
+  | (ItemBase & { type: "toggle" })
+  /**
+   * 单选。`picker`：选项多、要看图或者试听的（形象、声音），设置窗口里画成「现在是哪个 + 换…」，点开是一格一格的
+   * （v0.25 第②步）；托盘照常是单选。`preview`：每个选项能「▶ 试听」（选项的 id 是声音）。
+   */
+  | (ItemBase & { type: "select"; options: SettingOption[]; picker?: boolean; preview?: boolean })
+  | (ItemBase & { type: "text" })
+  /** 选颜色（值是 #rrggbb）。 */
+  | (ItemBase & { type: "color" })
+  | (ItemBase & { type: "number"; min?: number; max?: number; step?: number; unit?: string })
+  /** 滑杆：能拖到任意值，拖到 `marks`（杆上的分段）附近会吸上去。 */
+  | (ItemBase & { type: "slider"; min: number; max: number; step?: number; unit?: string; marks: { value: number; label: string }[] })
+  /** 一张表；值是每行（老的写法是每行一段文字）。行尾的操作在 rowActions 里定义，表下面的在 actions 里。 */
+  /** `compactAction`：简易设置里这张表右边放的按钮（不写就是 actions 的第一个）。 */
+  /** `trayClick`：托盘里每一行能点，点了发这个按钮（带这一行的 id）；不写就只能看。 */
+  /** `searchRows`：表里每一行也进设置窗口的搜索（装了的东西、填的账号这种）；会自己变的（通知记录、最近的邮件）别标。 */
+  /** `empty`：表空的时候写什么（一句：为什么空、怎么加，比如「还没加文件夹：点「添加文件夹…」」；正在读、正在量时写「正在量……」）。不写是「还没有」。 */
+  | (ItemBase & { type: "list"; source: string; rowActions?: ActionDef[]; actions?: ActionDef[]; compactAction?: ActionDef; trayClick?: string; empty?: string; searchRows?: boolean })
+  /** 一个按钮（比如声音模块的「让出显卡」）；`action` 是交回模块的动作名。 */
+  /** `url`：打开网页的按钮（比如声音工作室），点了用浏览器打开这个 http(s) 地址，不交回模块。 */
+  | (ItemBase & { type: "action"; action: string; inputs?: ActionInput[]; confirm?: string; url?: string; primary?: boolean; pickFile?: PickFile })
+  /** 只读的一行状态（比如显卡占用、连上没有）。值是要显示的文字。`busy`：正在做（量占用空间），文字前面转个圈。 */
+  | (ItemBase & { type: "status"; busy?: boolean })
+  /** 一张图（比如插件 wechat 扫码绑定的二维码）。值是 data:image/… 的网址，别的不画。托盘不管。 */
+  | (ItemBase & { type: "image"; alt: string })
+  /**
+   * 一种通知的台词表（docs/lines.md §7）；值是每句（LineRow[]）。改了以后整组交回模块（动作 save，参数 rows）。
+   * `vars` 能填的 {…}；`samples` 试听时填的示例值；`maxLength` 每句最多几个字；`anchor` 跳到这一段用的名字（来源 id）。
+   * 「加一句」「删除」「▶ 试听」设置窗口自己画；`actions` 是表上另外的按钮（让 Claude 写、恢复默认）。新句子行上的「留下」「不要」
+   * 交回动作 keep / discard，参数 text。
+   */
+  | (ItemBase & {
+      type: "lines";
+      vars: string[];
+      samples: Record<string, string>;
+      whens: SettingOption[];
+      emotions: SettingOption[];
+      maxLength: number;
+      anchor?: string;
+      actions?: ActionDef[];
+    });
+
+export interface SettingSection {
+  id: string;
+  title: string;
+  /** 设置窗口里单拉出来做这个模块下面的一个子栏（比如「通知 ▸ 记录」）；托盘照常放在模块的子菜单里。 */
+  page?: boolean;
+  /**
+   * 详细设置里画成合上的展开卡片（v0.25 第②步）；合着时右边写 `summary`（「6 个」「基础」），没写就由窗口自己数。
+   * 托盘不管。
+   */
+  fold?: boolean;
+  summary?: string;
+  /**
+   * 画成一步一步的引导（接口 1.22，docs/settings-subpages.md B3）：项照 `inStep` 归到每一步下面，做好的打勾；
+   * 第一个没做好的是「现在这一步」，后面的变暗（还能看、能填）。没写 `inStep` 的项放在最前面。老 Cirra 不认，照普通的段画。
+   */
+  steps?: { id: string; title: string; done: boolean }[];
+  items: SettingItem[];
+}
+
+export interface SettingsSchema {
+  module: string;
+  title: string;
+  /** 模块的符号（🔔 通知、🔊 声音），托盘里模块名、快捷和最近里属于它的项前面都带上。 */
+  icon?: string;
+  schemaVersion: number;
+  sections: SettingSection[];
+  /**
+   * 别的模块要在设置窗口里多一栏（docs/plugins.md §3.3）：开着的插件各自那一栏放在哪个大类、左边叫什么。
+   * 只有「扩展 ▸ 插件」（plugins）发。
+   */
+  extraViews?: { module: string; category: string; label: string }[];
+  /**
+   * 现在怎样、下一步做什么（接口 1.22，docs/settings-subpages.md B3）：插件详细页最上面那一句、列表里那一行的第二句。
+   * todo（还差一步）、error（坏了）时画成黄条、红条，按钮跳到 `go` 那一项（不写跳到第一个标了 attention 的）；done 不画。
+   * 不写的照旧从标了 attention 的项里取。`text` 写成一句话（「还没填机器人密钥」），不写「点右边」「点下面」：这句话不在那一项旁边。
+   */
+  setup?: { state: "done" | "todo" | "error"; text: string; detail?: string; go?: string; button?: string };
+}
+
+/** 项的 id → 现在的值。toggle 是 boolean，select / text / status 是 string，number 是数字，list 是每行，lines 是每句。 */
+export type SettingValues = Record<string, boolean | string | number | string[] | ListRow[] | LineRow[]>;
+
+/**
+ * 改值、点按钮的结果（§3.2）。托盘只用到 ok 和 invalid；
+ * needsConsent（装什么、多大、许可，同意后带 confirm 再做一次）和 task（进度另外推）给设置窗口。
+ */
+export type SetResult =
+  | { result: "ok" }
+  | { result: "invalid"; reason: string }
+  /** `retry`：同意以后做什么（带 confirm: true）。 */
+  | { result: "needsConsent"; consent: { text: string; [key: string]: unknown }; retry?: { action: string; params: Record<string, unknown> } }
+  | { result: "task"; task: string };
+
+/** visibleIf 满足没有。 */
+export function isVisible(item: SettingItem, values: SettingValues): boolean {
+  if (!item.visibleIf) return true;
+  // 写成数组：是其中一个就显示（v0.19：「让她用工具」在 OpenAI 兼容接口和插件加的接口下都有）
+  return Object.entries(item.visibleIf).every(([id, want]) => (Array.isArray(want) ? want.includes(values[id] as string) : values[id] === want));
+}
+
+/** 表格的一行显示成什么（老写法是一段文字）。 */
+export const rowLabel = (row: string | ListRow) => (typeof row === "string" ? row : row.label);

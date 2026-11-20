@@ -1,0 +1,18 @@
+{
+  "//": "共用的 TypeScript 选项：游戏仓库的 tsconfig.json 写 { \"extends\": \"cirra-plugin-kit/tsconfig.json\", \"include\": [\"src/**/*.ts\", \"test/**/*.ts\"] }。include 相对写它的那个文件，所以只能各仓库自己写。从 cirra-plugins 的 tsconfig.json 搬来（2026-11-20）。",
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "noImplicitOverride": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true
+  }
+}

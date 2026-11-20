@@ -1,0 +1,48 @@
+name: CI
+
+# Actions minutes are limited (private repo, free plan): one run per push to main and per PR, nothing else.
+# Copied from cirra-plugins' ci.yml (2026-11-20) without the per-plugin selection: this repo is small, it always runs everything.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+
+      # The plugin API in api/ is a copy of cirra-deskpet's sidecar/src/shared/ (cirra-deskpet docs/plugins.md §6).
+      # cirra-deskpet is private: set the secret CIRRA_DESKPET_TOKEN (fine-grained, Contents: Read-only on
+      # RedCarpG/cirra-deskpet) to compare the copy with the commit recorded in api/SOURCE.json. Without it this step only warns.
+      - name: Plugin API matches cirra-deskpet
+        env:
+          TOKEN: ${{ secrets.CIRRA_DESKPET_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::CIRRA_DESKPET_TOKEN is not set; skipped comparing api/ with cirra-deskpet"
+            exit 0
+          fi
+          commit=$(node -p "require('./api/SOURCE.json').commit")
+          git init -q ../cirra-deskpet
+          git -C ../cirra-deskpet fetch -q --depth 1 "https://x-access-token:${TOKEN}@github.com/RedCarpG/cirra-deskpet.git" "$commit"
+          git -C ../cirra-deskpet checkout -q FETCH_HEAD -- sidecar/src/shared
+          node bin/cirra-kit.mjs check-api --from ../cirra-deskpet

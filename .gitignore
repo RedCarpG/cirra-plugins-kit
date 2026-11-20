@@ -1,0 +1,8 @@
+node_modules/
+dist/
+packages/
+*.cirraplugin
+*.tsbuildinfo
+.env
+.env.*
+.verify/
