@@ -49,7 +49,7 @@ cirra-kit version                              工具包版本、接口版本
   },
   "devDependencies": {
     "@types/node": "^22.20.5",
-    "cirra-plugin-kit": "github:RedCarpG/cirra-plugin-kit#v0.1.0",
+    "cirra-plugin-kit": "github:RedCarpG/cirra-plugin-kit#v0.1.1",
     "typescript": "~6.0.3",
     "vitest": "^5.0.5"
   }
@@ -186,3 +186,4 @@ vitest 默认不转 `node_modules` 里的文件，共用配置里写了 `server.
 | 版本 | 日期 | 改了什么 |
 | --- | --- | --- |
 | 0.1.0 | 2026-11-20 | 从 cirra-plugins 拆出来：接口副本（主线 `3905781`，接口 1.40）、`cirra-kit` 命令行、共用 tsconfig 和 vitest 配置、两项检查、模板。`dist` 改成只动本仓库的条目，加 `--remove` |
+| 0.1.1 | 2026-11-20 | 接口副本同步到主线 `49b0b5b`（接口仍是 1.40，`plugin-api-character.ts` 的 `accent` 说明改成「你给人物单独挑的颜色优先」，只改注释）。游戏仓库不用改代码 |

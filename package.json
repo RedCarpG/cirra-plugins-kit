@@ -1,6 +1,6 @@
 {
   "name": "cirra-plugin-kit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Shared tooling for Cirra plugin repos: plugin API types, build/pack/dist CLI, shared tsconfig and vitest config",
   "type": "module",

@@ -1,5 +1,5 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-character.ts，提交 39057813c01a1507a3c38af8b48651951d9592e6。
-// ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再 npm run sync-api。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-character.ts，提交 49b0b5b59769e057f5270f4bccc360464af61be7。
+// ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugin-kit 里 npm run sync-api。
 // Cirra 插件接口里「她的形象」的那几样（接口 1.40，docs/plugins.md §9.45，设计在 docs/ecosystem.md §4）。plugin-api.ts 全部再导出；
 // 插件仓库的 sync-api 把这个文件和 plugin-api.ts 一起复制。只放类型和常量，不碰 Node。
 //
@@ -22,7 +22,10 @@ export interface PluginCharacter {
   id: string;
   /** 气泡里说的名字。 */
   name: string;
-  /** 人物主色 "#rrggbb"：character.json 写的 accent，没写就是从小图自动取的；取不到是 null。不是「外观 ▸ 配色」里你挑的那个。 */
+  /**
+   * 人物主色 "#rrggbb"：你在「外观 ▸ 配色」里给这个人物单独挑了颜色就是挑的那个；没挑是 character.json 写的 accent，
+   * 再没有是从小图自动取的；都没有是 null。
+   */
   accent: string | null;
 }
 
@@ -59,7 +62,7 @@ export interface CirraCharacter extends PluginCharacter {
 export interface CirraPageCharacter {
   /** 壳还没发来（页面 ready 之前）是 null。 */
   now(): CirraCharacter | null;
-  /** 换了人物、主色取到了就调；注册时已经有了马上调一次。回一个取消函数。 */
+  /** 换了人物、主色取到了、你改了她的颜色就调；注册时已经有了马上调一次。回一个取消函数。 */
   onChange(fn: (character: CirraCharacter) => void): () => void;
 }
 
@@ -67,7 +70,7 @@ export interface CirraPageCharacter {
 export interface PluginCharacterApi {
   /** 桌宠窗口还没报上来（刚启动的一两秒）是 null。 */
   now(): PluginCharacter | null;
-  /** 换了人物、主色变了就调。回一个取消函数；关插件时自动收回。 */
+  /** 换了人物、主色变了（取到了、你改了她的颜色）就调。回一个取消函数；关插件时自动收回。 */
   onChange(fn: (character: PluginCharacter) => void): () => void;
 }
 

@@ -1,5 +1,5 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-schema.ts，提交 39057813c01a1507a3c38af8b48651951d9592e6。
-// ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再 npm run sync-api。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-schema.ts，提交 49b0b5b59769e057f5270f4bccc360464af61be7。
+// ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugin-kit 里 npm run sync-api。
 // 设置描述：所有模块共用的格式（docs/extensions.md §3）。v0.13 的通知模组是第一个用它的 Cirra 模块；
 // v0.14 的托盘、设置窗口都只认这个格式。前端用 `import type` 引用。
 //
