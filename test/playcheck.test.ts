@@ -139,6 +139,10 @@ describe.skipIf(!hasPlaywright)("命令行跑一页埋了毛病的页面", () =>
     expect(bad.filter((x) => x[1] === "error").map((x) => x[3]).join("|")).toMatch(/boom from timeout.*|.*console says no/);
     // 不该报的：离屏放大 3 倍的像素字（30px）、被涂掉的、被卡片盖住的、被 overflow 裁掉的
     for (const t of ["pixel x3", "painted over", "under the card", "hidden by overflow", "big white"]) expect(bad.some((x) => x[3].includes(t)), t).toBe(false);
+    const texts = JSON.parse(readFileSync(join(out, "playcheck.json"), "utf8")).shots.find((s: { name: string }) => s.name === "bad.png").texts.map((t: { text: string }) => t.text);
+    // clip 外面的字没被「clip 里整屏涂」抹掉；clip 不在时整块涂掉的字照样不算
+    expect(texts).toContain("outside the clip");
+    expect(texts).not.toContain("painted over");
     expect(rows.filter((x) => x[0] === "good.png")).toEqual([]);
     const json = JSON.parse(readFileSync(join(out, "playcheck.json"), "utf8"));
     expect(json.shots.find((s: { name: string }) => s.name === "bad.png").texts.find((t: { text: string }) => t.text === "pixel x3").px).toBe(30);
