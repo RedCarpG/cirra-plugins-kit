@@ -29,6 +29,9 @@ const og = o.getContext("2d"); og.font = "10px sans-serif"; og.fillStyle = "#ff0
 g.imageSmoothingEnabled = false; g.drawImage(o, 10, 180, 240, 42);
 // 画了又整块涂掉的字不算
 g.fillStyle = "#fff"; g.fillText("under the card", 10, 255);
+// 先 clip 再整屏涂：只涂了 clip 里那一块，clip 外的字还在（「只重画变了的格子」的画法）
+g.fillStyle = "#fff"; g.fillText("outside the clip", 200, 40);
+g.save(); g.beginPath(); g.rect(300, 120, 60, 40); g.clip(); g.fillStyle = "#103"; g.fillRect(0, 0, 400, 300); g.restore();
 g.fillStyle = "#fff"; g.fillText("painted over", 200, 280); g.fillStyle = "#103"; g.fillRect(190, 255, 210, 40);
 window.__S = { hero: { x: 1, y: NaN }, ok: 3 };
 setTimeout(() => { throw new Error("boom from timeout"); }, 0);

@@ -137,7 +137,7 @@ npx cirra-kit playcheck --out playcheck -- test/screens/shoot.mjs               
 | 记什么 | 怎么量 |
 | --- | --- |
 | `error` | 页面报错：pageerror、console.error、window 的 error、没接住的 Promise 拒绝 |
-| `small` | 字号小于 `--min-px`（默认 12，CSS 像素）。canvas 上 `fillText` 画的字也量，跟着 `drawImage` 从离屏画布放大搬到屏幕上的照放大后算（像素字） |
+| `small` | 字号小于 `--min-px`（默认 12，CSS 像素）。canvas 上 `fillText` 画的字也量，跟着 `drawImage` 从离屏画布放大搬到屏幕上的照放大后算（像素字；最多搬 8 手，「先 clip 再整块擦、重放」的局部重画也跟得上） |
 | `low` | 对比度低于 `--min-contrast`（默认 3:1，WCAG 算法）。背景取截图上字框外面一圈的像素；两种算法取高的：字声明的颜色、字框里实际画出来的像素（描边、阴影算上） |
 | `outside` | 字框伸出窗口 |
 | `overlap` | 两串字的框交叠超过小的那个的 1/4 |
