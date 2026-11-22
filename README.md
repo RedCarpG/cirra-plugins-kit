@@ -9,7 +9,8 @@ Cirra（桌宠，主线 `RedCarpG/cirra-deskpet`）插件仓库共用的工具�
 | 东西 | 在哪 | 怎么用 |
 | --- | --- | --- |
 | 主线插件接口的副本 | `api/`（加 `SOURCE.json` 记着从主线哪个提交来的） | `import type { CirraHost } from "cirra-plugin-kit/api"`；别的文件 `cirra-plugin-kit/api/plugin-games` 这样写 |
-| 命令行 `cirra-kit` | `bin/cirra-kit.mjs`，实现在 `lib/` | `build`、`dev`、`pack`、`dist`、`new`、`sync-api`、`check-api`、`version`，见下 |
+| 命令行 `cirra-kit` | `bin/cirra-kit.mjs`，实现在 `lib/` | `build`、`dev`、`pack`、`dist`、`new`、`sync-api`、`check-api`、`version`、`playcheck`，见下 |
+| 截图时顺便查（字号、对比度、交叠、报错） | `lib/playcheck.mjs` | `cirra-kit playcheck -- <截图脚本>`，见「截图时顺便查」 |
 | 共用的 tsconfig | `tsconfig.base.json` | `"extends": "cirra-plugin-kit/tsconfig.json"` |
 | 共用的 vitest 配置 | `config/vitest.mjs`、`config/vitest-balance.mjs` | `export { default } from "cirra-plugin-kit/vitest"` |
 | 两项检查 | `lib/checks.ts` | `pictureProblems`（图标、封面）、`placeNameProblems`（写的「大类 ▸ 小类」设置位置），游戏在自己的测试里调 |
@@ -27,6 +28,8 @@ cirra-kit new plugin|game <id> [--name 中文名]                            多
 cirra-kit check-api [--from <cirra-deskpet>]   工具包的 api/ 和主线一样不一样（默认比 ../cirra-deskpet）
 cirra-kit sync-api [--from <cirra-deskpet>]    从主线复制接口（只在这个仓库里跑）
 cirra-kit version                              工具包版本、接口版本
+cirra-kit playcheck [--out 目录] [--min-px 12] [--min-contrast 3] [--state 表达式] -- <截图脚本> [参数…]
+                                               跑截图脚本，每截一张就量一遍，见「截图时顺便查」
 ```
 
 ## 在游戏仓库里用
@@ -122,6 +125,33 @@ vitest 默认不转 `node_modules` 里的文件，共用配置里写了 `server.
 - 插件整个删掉了、或者搬去了别的仓库又不发了：脚本认不出它是谁的，要明说 `--remove <id>`。`--remove` 这个仓库里还有的插件会报错（那种用 `dist.exclude.json`）。
 - 每次跑之前先在公开仓库的克隆里 `git pull`，跑完、建完 Release 立刻提交推送：两个仓库同时改 `index.json` 时，后推的那个会被拒，`pull --rebase` 后**重跑一次 `dist`** 再推（不要手工合并 `index.json`）。
 
+## 截图时顺便查（cirra-kit playcheck）
+
+演示页、验收截图的脚本照常跑，每截一张图就在页面里量一遍「人一眼看得出、测试抓不到」的毛病。截图脚本一行不用改：`playcheck` 用 `--import` 先装进同一个进程，改它拿到的 playwright。
+
+```
+npx cirra-kit playcheck --out playcheck -- tools/demo-page.mjs --out shots --scene camp,fight   # 方寸远征
+npx cirra-kit playcheck --out playcheck -- test/screens/shoot.mjs                              # 棋枰
+```
+
+| 记什么 | 怎么量 |
+| --- | --- |
+| `error` | 页面报错：pageerror、console.error、window 的 error、没接住的 Promise 拒绝 |
+| `small` | 字号小于 `--min-px`（默认 12，CSS 像素）。canvas 上 `fillText` 画的字也量，跟着 `drawImage` 从离屏画布放大搬到屏幕上的照放大后算（像素字） |
+| `low` | 对比度低于 `--min-contrast`（默认 3:1，WCAG 算法）。背景取截图上字框外面一圈的像素；两种算法取高的：字声明的颜色、字框里实际画出来的像素（描边、阴影算上） |
+| `outside` | 字框伸出窗口 |
+| `overlap` | 两串字的框交叠超过小的那个的 1/4 |
+| `nonfinite` | 给了 `--state window.__S` 这类表达式时，遍历它找 NaN、Infinity |
+| `not_assessed` | 量不了的，写原因，不当通过 |
+
+不算的：被不透明（或毛玻璃、大半不透明）的东西盖住的字；CSS 模糊滤镜下有意做虚的字（汇总里报跳过了多少串）；被 overflow 整块裁掉的字。禁用的控件照记，不算 `low`。
+
+结果在 `--out` 目录：`playcheck.tsv` 一行一条发现，`playcheck.json` 每串字的位置、字号、两种对比度。结束时按「同一类」归组打印。它只报观察，不改截图脚本的退出码；超没超阈值只是标出来，算不算问题由人看图定。
+
+要 playwright：和截图脚本找的是同一份（本仓库、`NODE_PATH`、Node 全局目录）。量不到的要人看：字画成图片（不是 `fillText`）、CSS 动画中间的样子、真桌面上的点穿和窗口。
+
+想法来自 [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) 的 `.claude/scripts/one-shot-driver.js`（MIT），按 Playwright 重写。
+
 ## 升版本
 
 - 工具包用 `main` 一个分支，版本靠标签 `vX.Y.Z`，`package.json` 的 `version` 跟着标签改。
@@ -187,3 +217,4 @@ vitest 默认不转 `node_modules` 里的文件，共用配置里写了 `server.
 | --- | --- | --- |
 | 0.1.0 | 2026-11-20 | 从 cirra-plugins 拆出来：接口副本（主线 `3905781`，接口 1.40）、`cirra-kit` 命令行、共用 tsconfig 和 vitest 配置、两项检查、模板。`dist` 改成只动本仓库的条目，加 `--remove` |
 | 0.1.1 | 2026-11-20 | 接口副本同步到主线 `49b0b5b`（接口仍是 1.40，`plugin-api-character.ts` 的 `accent` 说明改成「你给人物单独挑的颜色优先」，只改注释）。游戏仓库不用改代码 |
+| 0.2.0 | 2026-11-22 | 加 `cirra-kit playcheck`（`lib/playcheck.mjs`）：截图时顺便量字号、对比度、交叠、伸出窗口、页面报错、NaN。在方寸远征的演示页、棋枰的 `test/screens/shoot.mjs` 上跑过。游戏仓库不用改代码 |

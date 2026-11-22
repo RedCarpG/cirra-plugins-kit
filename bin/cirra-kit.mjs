@@ -9,9 +9,13 @@
 //   cirra-kit sync-api [--from <cirra-deskpet>]                                复制主线接口到工具包的 api/（只在工具包仓库里）
 //   cirra-kit check-api [--from <cirra-deskpet>]                               比工具包的 api/ 和主线一样不一样
 //   cirra-kit version                                                          工具包版本和接口版本
+//   cirra-kit playcheck [--out 目录] [--min-px 12] [--min-contrast 3] [--state 表达式] -- <截图脚本> [参数…]
+//                                                                              截图时顺便量字号、对比度、交叠、报错（lib/playcheck.mjs）
 
+import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const HELP = `cirra-kit <命令>
   build [<id>...] [--watch]   编到 dist/<id>/
@@ -21,7 +25,8 @@ const HELP = `cirra-kit <命令>
   new plugin|game <id> [--name 中文名]
   sync-api [--from <目录>]    （只在 cirra-plugin-kit 仓库里）
   check-api [--from <目录>]
-  version`;
+  version
+  playcheck [--out 目录] [--min-px 12] [--min-contrast 3] [--state 表达式] -- <截图脚本> [参数…]`;
 
 const [cmd, ...args] = process.argv.slice(2);
 const root = process.cwd();
@@ -91,6 +96,23 @@ async function main() {
       if (KIT.split(sep).includes("node_modules")) throw new Error("sync-api 只在 cirra-plugin-kit 自己的仓库里跑：这里是装进 node_modules 的副本，改了会被下次 npm install 盖掉");
       const { commit, api } = sync(KIT, from);
       console.log(`复制好了：接口 ${api}，cirra-deskpet ${commit.slice(0, 7)}`);
+      return;
+    }
+    case "playcheck": {
+      const dash = args.indexOf("--");
+      const own = dash >= 0 ? args.slice(0, dash) : [];
+      const script = dash >= 0 ? args.slice(dash + 1) : args;
+      if (!script.length) throw new Error("用法：cirra-kit playcheck [--out 目录] [--min-px 12] [--min-contrast 3] [--state 表达式] -- <截图脚本> [参数…]");
+      const opt = (n) => {
+        const i = own.indexOf(`--${n}`);
+        return i >= 0 ? own[i + 1] : undefined;
+      };
+      const env = { ...process.env, PLAYCHECK: "1" };
+      for (const [flag, key] of [["out", "PLAYCHECK_OUT"], ["min-px", "PLAYCHECK_MIN_PX"], ["min-contrast", "PLAYCHECK_MIN_CONTRAST"], ["state", "PLAYCHECK_STATE"]])
+        if (opt(flag) !== undefined) env[key] = flag === "out" ? resolve(opt(flag)) : opt(flag);
+      const hook = pathToFileURL(join(KIT, "lib", "playcheck.mjs")).href;
+      const r = spawnSync(process.execPath, ["--import", hook, ...script], { stdio: "inherit", env });
+      process.exitCode = r.status ?? 1;
       return;
     }
     case "version":
