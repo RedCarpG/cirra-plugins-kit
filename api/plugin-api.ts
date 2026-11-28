@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api.ts，提交 9d589a8ccdc6c1dce450d96d77f164c6a186c05a。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api.ts，提交 ef433a5d15922105aabb4b9eb8f68063a2acc0d8。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugin-kit 里 npm run sync-api。
 // Cirra 插件接口（docs/plugins.md）：插件的 plugin.json 长什么样、activate(cirra) 拿到的 cirra 能做什么。
 // 插件仓库从这里复制一份（scripts/sync-api.mjs），所以这个文件只引 shared 里的类型，不碰 Node。
@@ -24,7 +24,7 @@
 // 1.32：pet.react 的 moment 多了一局下完的五个（cheer、pout、relieved、stunned、applaud），docs/plugins.md §9.37。1.32 在 1.34 之后才合进来（云端 DEV-cloud 做的）。
 // 1.33：插件网页跟主题（plugin.json 的 theme、页面里的 cirra.theme、--cirra-* 变量、data-cirra-style），plugin-api-theme.ts，docs/plugins.md §9.38。
 // 1.34：设置网页块（plugin.json 的 settings.page、保留窗口名 "settings"），plugin-api-theme.ts，docs/plugins.md §9.39。
-// 1.40：她的形象 cirra.character（现在的人物是谁、主色；网页里另有头像、像素图，plugin-api-character.ts，docs/plugins.md §9.45）。
+// 1.40：她的形象 cirra.character（现在的人物是谁、主色；网页里另有头像、像素图，plugin-api-character.ts，docs/plugins.md §9.45）。1.41：小窗页面的 cirra.maximize / maximized / onMaximize / minimize（plugin-api-window.ts，§9.46）。
 // 1.39：游戏中心底部那一块（plugin.json 的 game.dock、窗口名 "dock"）、打开游戏中心 cirra.games.showCenter，plugin-games.ts，docs/plugins.md §9.44。
 // 1.38：凭证 cirra.tokens（permissions.tokens、plugin.json 的 accepts，plugin-api-tokens.ts，docs/plugins.md §9.43）。
 // 1.37：事迹 cirra.deeds（permissions.deeds，plugin-api-deeds.ts，docs/plugins.md §9.42）。1.36（图标、封面）是云端 DEV-cloud 做的，在 1.37 之后才合进来。
@@ -40,7 +40,7 @@ export * from "./plugin-api-theme.js"; // 插件网页跟主题（接口 1.33）
 export * from "./plugin-api-chat.js"; // 聊天接口的那几样（接口 1.11）单独一个文件（2026-11-15 拆的），插件仓库 sync-api 一起复制
 import type { PluginDeedsHost, PluginDeedsPermission } from "./plugin-api-deeds.js"; export * from "./plugin-api-deeds.js"; // 事迹（接口 1.37），插件仓库 sync-api 一起复制
 import type { PluginTokensHost, PluginTokensManifest, PluginTokensPermission } from "./plugin-api-tokens.js"; export * from "./plugin-api-tokens.js"; // 凭证（接口 1.38），插件仓库 sync-api 一起复制
-import type { PluginCharacterHost } from "./plugin-api-character.js"; export * from "./plugin-api-character.js"; // 她的形象（接口 1.40），插件仓库 sync-api 一起复制
+import type { PluginCharacterHost } from "./plugin-api-character.js"; export * from "./plugin-api-character.js"; export * from "./plugin-api-window.js"; // 她的形象（1.40）、小窗按钮（1.41），插件仓库 sync-api 一起复制
 
 /** 插件拿到的一段字从哪来（1.17；"plugin" 是 1.18：别的插件用 clip.share 递来的，by 是它的 id、名字、写的 label）。 */
 export type PluginClipFrom = "clipboard" | "drop" | "plugin";
@@ -48,7 +48,7 @@ export type PluginClipSender = { plugin: string; name: string; label?: string };
 /** 她说出来、显示出来的一条通知（接口 1.19 的 onRelay，§9.24）。level：念了还是只显示；at：说出来的时刻；link 只给网址的；away：主人像不像不在电脑前（空闲 ≥ 5 分钟算不在：true 不在、false 在、null 不知道，桌宠窗口还没报过或读不出空闲）。 */
 export type PluginRelayNotice = { source: { id: string; label: string }; text: string; detail?: string; link?: { label: string; url: string }; emotion: string; level: "speak" | "show"; at: number; away: boolean | null };
 
-export const PLUGIN_API = "1.40"; // 主线现在的接口版本（1.40：她的形象 cirra.character；1.39：游戏中心底部 game.dock、games.showCenter；1.38：凭证 cirra.tokens、accepts；1.37：事迹 cirra.deeds；1.36：图标、封面 icon、game.cover；1.35：桌面读数的窗口带 topmost、游戏中心 app "games"；1.34：设置网页块 settings.page；1.33：插件网页跟主题 theme、cirra.theme；1.32：pet.react 的一局下完五个时刻，在 1.34 之后才合进来；1.31：现在的天气 cirra.weather；1.30：桌面读数带桌宠自己的设置窗口、对话记录；1.22：设置描述的 setup、steps、表的 empty、searchRows；1.23：桌面层、桌面读数；1.24：pet.react 的 line、小游戏按 tags 找；1.25：小游戏让她用模型说话，plugin-games.ts；1.26：本机素材；1.27：小游戏开局的 tag、认围棋坐标和象棋记谱；1.28：chatWords 上限 64；1.29：背景音乐 cirra.music）
+export const PLUGIN_API = "1.41"; // 主线现在的接口版本（1.41：小窗页面的最大化、最小化；1.40：她的形象 cirra.character；1.39：游戏中心底部 game.dock、games.showCenter；1.38：凭证 cirra.tokens、accepts；1.37：事迹 cirra.deeds；1.36：图标、封面 icon、game.cover；1.35：桌面读数的窗口带 topmost、游戏中心 app "games"；1.34：设置网页块 settings.page；1.33：插件网页跟主题 theme、cirra.theme；1.32：pet.react 的一局下完五个时刻，在 1.34 之后才合进来；1.31：现在的天气 cirra.weather；1.30：桌面读数带桌宠自己的设置窗口、对话记录；1.22：设置描述的 setup、steps、表的 empty、searchRows；1.23：桌面层、桌面读数；1.24：pet.react 的 line、小游戏按 tags 找；1.25：小游戏让她用模型说话，plugin-games.ts；1.26：本机素材；1.27：小游戏开局的 tag、认围棋坐标和象棋记谱；1.28：chatWords 上限 64；1.29：背景音乐 cirra.music）
 /** 插件 id：小写字母开头，小写字母、数字、短横线。也是数据文件夹、凭据名字的前缀。 */
 export const PLUGIN_ID = /^[a-z][a-z0-9-]{1,39}$/;
 
