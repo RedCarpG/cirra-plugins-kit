@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api.ts，提交 49b0b5b59769e057f5270f4bccc360464af61be7。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api.ts，提交 9d589a8ccdc6c1dce450d96d77f164c6a186c05a。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugin-kit 里 npm run sync-api。
 // Cirra 插件接口（docs/plugins.md）：插件的 plugin.json 长什么样、activate(cirra) 拿到的 cirra 能做什么。
 // 插件仓库从这里复制一份（scripts/sync-api.mjs），所以这个文件只引 shared 里的类型，不碰 Node。
@@ -153,8 +153,8 @@ export interface PluginWindowSpec extends PluginWindowLayer {
   height: number;
   /** 能不能拖边改大小，默认不能。 */
   resizable?: boolean;
-  /** 透明（页面自己画卡片），默认是。 */
-  transparent?: boolean;
+  /** 透明（页面自己画卡片），默认是。 */ transparent?: boolean;
+  /** 能最大化：双击 `cirra.drag` 那块铺满工作区，再双击回原样；要 `resizable: true`（docs/plugin-windows.md §7 W2，可选字段不升号，以后对外）。 */ maximizable?: boolean;
 }
 
 /** 工具参数的一项（JSON Schema 的一小部分）。 */

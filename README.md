@@ -218,3 +218,4 @@ npx cirra-kit playcheck --out playcheck -- test/screens/shoot.mjs               
 | 0.1.0 | 2026-11-20 | 从 cirra-plugins 拆出来：接口副本（主线 `3905781`，接口 1.40）、`cirra-kit` 命令行、共用 tsconfig 和 vitest 配置、两项检查、模板。`dist` 改成只动本仓库的条目，加 `--remove` |
 | 0.1.1 | 2026-11-20 | 接口副本同步到主线 `49b0b5b`（接口仍是 1.40，`plugin-api-character.ts` 的 `accent` 说明改成「你给人物单独挑的颜色优先」，只改注释）。游戏仓库不用改代码 |
 | 0.2.0 | 2026-11-22 | 加 `cirra-kit playcheck`（`lib/playcheck.mjs`）：截图时顺便量字号、对比度、交叠、伸出窗口、页面报错、NaN。在方寸远征的演示页、棋枰的 `test/screens/shoot.mjs` 上跑过。游戏仓库不用改代码 |
+| 0.3.0 | 2026-11-28 | 接口副本同步到主线 `9d589a8`（**来自主线 DEV、主线 main 还没有**；接口仍是 1.40）：`PluginWindowSpec` 加可选的 `maximizable?: boolean`（双击 `cirra.drag` 那块铺满工作区，再双击回原样，要 `resizable: true`；主线 `docs/plugin-windows.md` §7 W2）。别的接口没变。游戏仓库不用改代码，想用就在 `plugin.json` 的窗口里写 `"maximizable": true`；主线 main 合进来之前，正式版 Cirra 不认这个字段 |
