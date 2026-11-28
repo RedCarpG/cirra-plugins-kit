@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api.ts，提交 ef433a5d15922105aabb4b9eb8f68063a2acc0d8。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api.ts，提交 9ffa3a5c85a244fa82ebb9121bf50b19922bf708。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugin-kit 里 npm run sync-api。
 // Cirra 插件接口（docs/plugins.md）：插件的 plugin.json 长什么样、activate(cirra) 拿到的 cirra 能做什么。
 // 插件仓库从这里复制一份（scripts/sync-api.mjs），所以这个文件只引 shared 里的类型，不碰 Node。
@@ -24,7 +24,9 @@
 // 1.32：pet.react 的 moment 多了一局下完的五个（cheer、pout、relieved、stunned、applaud），docs/plugins.md §9.37。1.32 在 1.34 之后才合进来（云端 DEV-cloud 做的）。
 // 1.33：插件网页跟主题（plugin.json 的 theme、页面里的 cirra.theme、--cirra-* 变量、data-cirra-style），plugin-api-theme.ts，docs/plugins.md §9.38。
 // 1.34：设置网页块（plugin.json 的 settings.page、保留窗口名 "settings"），plugin-api-theme.ts，docs/plugins.md §9.39。
-// 1.40：她的形象 cirra.character（现在的人物是谁、主色；网页里另有头像、像素图，plugin-api-character.ts，docs/plugins.md §9.45）。1.41：小窗页面的 cirra.maximize / maximized / onMaximize / minimize（plugin-api-window.ts，§9.46）。
+// 1.45：拖来的链接交给插件读（plugin.json 的 contributes.linkReaders、cirra.links.onRead，plugin-api-links.ts），docs/plugins.md §9.50。
+// 1.44：长音频转文字 cirra.voice.transcribe、transcriber、installTranscriber（PluginAudio 和 voice 挪进 plugin-api-voice.ts），docs/plugins.md §9.49。
+// 1.40：她的形象 cirra.character（现在的人物是谁、主色；网页里另有头像、像素图，plugin-api-character.ts，docs/plugins.md §9.45）。1.41：小窗页面的 cirra.maximize / maximized / onMaximize / minimize（plugin-api-window.ts，§9.46）。1.42：设置那一栏的按钮做完交回 { result: "ok", note }，她说「好了」、说明写在气泡下面（§9.47）。1.43：通知下面的链接可以写 window：点了开这个插件自己的小窗（§9.48）。
 // 1.39：游戏中心底部那一块（plugin.json 的 game.dock、窗口名 "dock"）、打开游戏中心 cirra.games.showCenter，plugin-games.ts，docs/plugins.md §9.44。
 // 1.38：凭证 cirra.tokens（permissions.tokens、plugin.json 的 accepts，plugin-api-tokens.ts，docs/plugins.md §9.43）。
 // 1.37：事迹 cirra.deeds（permissions.deeds，plugin-api-deeds.ts，docs/plugins.md §9.42）。1.36（图标、封面）是云端 DEV-cloud 做的，在 1.37 之后才合进来。
@@ -41,6 +43,8 @@ export * from "./plugin-api-chat.js"; // 聊天接口的那几样（接口 1.11�
 import type { PluginDeedsHost, PluginDeedsPermission } from "./plugin-api-deeds.js"; export * from "./plugin-api-deeds.js"; // 事迹（接口 1.37），插件仓库 sync-api 一起复制
 import type { PluginTokensHost, PluginTokensManifest, PluginTokensPermission } from "./plugin-api-tokens.js"; export * from "./plugin-api-tokens.js"; // 凭证（接口 1.38），插件仓库 sync-api 一起复制
 import type { PluginCharacterHost } from "./plugin-api-character.js"; export * from "./plugin-api-character.js"; export * from "./plugin-api-window.js"; // 她的形象（1.40）、小窗按钮（1.41），插件仓库 sync-api 一起复制
+import type { PluginVoiceHost } from "./plugin-api-voice.js"; export * from "./plugin-api-voice.js"; // 她的声音：合成（1.9）、长音频转文字（1.44），插件仓库 sync-api 一起复制
+import type { PluginLinksHost } from "./plugin-api-links.js"; export * from "./plugin-api-links.js"; // 拖来的链接交给插件读（1.45），插件仓库 sync-api 一起复制
 
 /** 插件拿到的一段字从哪来（1.17；"plugin" 是 1.18：别的插件用 clip.share 递来的，by 是它的 id、名字、写的 label）。 */
 export type PluginClipFrom = "clipboard" | "drop" | "plugin";
@@ -48,7 +52,7 @@ export type PluginClipSender = { plugin: string; name: string; label?: string };
 /** 她说出来、显示出来的一条通知（接口 1.19 的 onRelay，§9.24）。level：念了还是只显示；at：说出来的时刻；link 只给网址的；away：主人像不像不在电脑前（空闲 ≥ 5 分钟算不在：true 不在、false 在、null 不知道，桌宠窗口还没报过或读不出空闲）。 */
 export type PluginRelayNotice = { source: { id: string; label: string }; text: string; detail?: string; link?: { label: string; url: string }; emotion: string; level: "speak" | "show"; at: number; away: boolean | null };
 
-export const PLUGIN_API = "1.41"; // 主线现在的接口版本（1.41：小窗页面的最大化、最小化；1.40：她的形象 cirra.character；1.39：游戏中心底部 game.dock、games.showCenter；1.38：凭证 cirra.tokens、accepts；1.37：事迹 cirra.deeds；1.36：图标、封面 icon、game.cover；1.35：桌面读数的窗口带 topmost、游戏中心 app "games"；1.34：设置网页块 settings.page；1.33：插件网页跟主题 theme、cirra.theme；1.32：pet.react 的一局下完五个时刻，在 1.34 之后才合进来；1.31：现在的天气 cirra.weather；1.30：桌面读数带桌宠自己的设置窗口、对话记录；1.22：设置描述的 setup、steps、表的 empty、searchRows；1.23：桌面层、桌面读数；1.24：pet.react 的 line、小游戏按 tags 找；1.25：小游戏让她用模型说话，plugin-games.ts；1.26：本机素材；1.27：小游戏开局的 tag、认围棋坐标和象棋记谱；1.28：chatWords 上限 64；1.29：背景音乐 cirra.music）
+export const PLUGIN_API = "1.46"; // 主线现在的接口版本（1.46：小窗大小上限放到 2560 × 1600；1.45：拖来的链接交给插件读 links.onRead、contributes.linkReaders；1.44：长音频转文字 voice.transcribe；1.43：通知的链接能开插件自己的小窗 link.window；1.42：按钮做完交回一句说明 note；1.41：小窗页面的最大化、最小化；1.40：她的形象 cirra.character；1.39：游戏中心底部 game.dock、games.showCenter；1.38：凭证 cirra.tokens、accepts；1.37：事迹 cirra.deeds；1.36：图标、封面 icon、game.cover；1.35：桌面读数的窗口带 topmost、游戏中心 app "games"；1.34：设置网页块 settings.page；1.33：插件网页跟主题 theme、cirra.theme；1.32：pet.react 的一局下完五个时刻，在 1.34 之后才合进来；1.31：现在的天气 cirra.weather；1.30：桌面读数带桌宠自己的设置窗口、对话记录；1.22：设置描述的 setup、steps、表的 empty、searchRows；1.23：桌面层、桌面读数；1.24：pet.react 的 line、小游戏按 tags 找；1.25：小游戏让她用模型说话，plugin-games.ts；1.26：本机素材；1.27：小游戏开局的 tag、认围棋坐标和象棋记谱；1.28：chatWords 上限 64；1.29：背景音乐 cirra.music）
 /** 插件 id：小写字母开头，小写字母、数字、短横线。也是数据文件夹、凭据名字的前缀。 */
 export const PLUGIN_ID = /^[a-z][a-z0-9-]{1,39}$/;
 
@@ -121,7 +125,7 @@ export interface PluginManifest extends PluginGameManifest, PluginPictureManifes
    * 来源 id 可以是旧的（搬家时 "market" 照旧，你改过的台词、提醒方式都还在）。
    */
   /** lyrics（1.10）：会登记歌词来源，写 true。chatProviders（1.11）：会加的聊天接口 id。clip（1.17）：看你交给她的剪贴板。shareText（1.18）：会用 clip.share 递字给别的插件，写一句递的是什么（最多 60 字，打开前给你看）或者 true。relay（1.19）：收她说出来的通知，写 true。 */
-  contributes?: { tools?: string[]; sources?: string[]; windows?: PluginWindowSpec[]; routes?: string[]; lyrics?: boolean; chatProviders?: string[]; connectors?: PluginConnector[]; clip?: boolean; shareText?: true | string; relay?: boolean };
+  contributes?: { tools?: string[]; sources?: string[]; windows?: PluginWindowSpec[]; routes?: string[]; lyrics?: boolean; chatProviders?: string[]; connectors?: PluginConnector[]; clip?: boolean; shareText?: true | string; relay?: boolean; linkReaders?: string[] };
   /**
    * 搬家（§9.2）：module 是旧的模块开关（以前开着就自动打开这个插件）；files 是数据目录里的旧文件，local 是 local.json 里的几项，
    * 插件打开时复制进它的数据文件夹（files 原名，local 放进 migrated-local.json），那边已经有了就不再复制（接口 1.3）。
@@ -148,7 +152,7 @@ export interface PluginWindowSpec extends PluginWindowLayer {
   title: string;
   /** web/ 里的页面，比如 "web/index.html"。 */
   page: string;
-  /** 大小（逻辑像素）。 */
+  /** 大小（逻辑像素），夹在 PLUGIN_WINDOW_MIN_* 到 PLUGIN_WINDOW_MAX_*（1.46 起 2560 × 1600），开窗时再夹进屏幕工作区。 */
   width: number;
   height: number;
   /** 能不能拖边改大小，默认不能。 */
@@ -185,8 +189,8 @@ export interface PluginEvent {
   emotion?: PluginEmotion;
   /** 气泡下面灰的一行。 */
   detail?: string;
-  /** 气泡下面能点的链接。 */
-  link?: { label: string; url: string };
+  /** 气泡下面能点的链接：url 用浏览器打开一个 http(s) 的网页；window（接口 1.43，以后对外）点了开这个插件自己的小窗（contributes.windows 里的 id，不能是别的插件的）。两样写一样；老 Cirra 不认 window，这个链接就不显示。 */
+  link?: { label: string; url: string; window?: undefined } | { label: string; window: string; url?: undefined };
   kind?: string;
   line?: { kind: string; values: Record<string, string | number | undefined>; subject?: string };
   /** 过了这个时间（毫秒）还没说出来（免打扰时攒着）就不说了：「还有 5 分钟公布」过了公布时间就是错的（接口 1.3）。 */
@@ -384,12 +388,6 @@ export interface PluginSession {
   close(): void;
 }
 
-/** 合成出来的一段声音（接口 1.9）：16 位单声道 PCM。 */
-export interface PluginAudio {
-  sampleRate: number;
-  samples: Int16Array;
-}
-
 /** activate(cirra) 拿到的。用它登记的东西，关插件时主线都收回。 */
 /**
  * 要挂进她 Claude 会话的一个 claude.ai 账号连接器（接口 1.14，docs/plugins.md §9.19）：Cirra 在你的 claude.ai 账号上按名字找，
@@ -421,7 +419,7 @@ export interface PluginAgenda {
   needs?: string[];
 }
 
-export interface CirraHost extends PluginGamesHost, PluginDeedsHost, PluginTokensHost, PluginCharacterHost {
+export interface CirraHost extends PluginGamesHost, PluginDeedsHost, PluginTokensHost, PluginCharacterHost, PluginVoiceHost, PluginLinksHost {
   /** 主线的接口版本。 */
   readonly api: string;
   readonly plugin: { readonly id: string; readonly version: string; readonly dir: string };
@@ -532,13 +530,6 @@ export interface CirraHost extends PluginGamesHost, PluginDeedsHost, PluginToken
     route(name: string, handler: (body: unknown) => void | Promise<void>): void;
     /** 这个 name 的完整地址（/plugins/<插件id>/<name>），装 hook 时写进去。 */
     path(name: string): string;
-  };
-  /** 她的声音（接口 1.9）：用「声音」里选的那个合成一句，念法（数字、单位、替换表）和桌面上一样。只给插件，不在桌面上念。 */
-  readonly voice: {
-    /** 现在能合成吗（声音服务起来了、就绪了）。 */
-    ready(): boolean;
-    /** 合成一句，一段一段给。没就绪抛错；signal 断了就停。 */
-    synthesize(text: string, options?: { emotion?: PluginEmotion; signal?: AbortSignal }): AsyncIterable<PluginAudio>;
   };
   /** 歌词来源（接口 1.10）：plugin.json 的 contributes 里要写 "lyrics": true。一个插件一个，再加换掉前一个。 */
   readonly lyrics: { addSource(source: PluginLyricSource): void };

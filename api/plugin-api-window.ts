@@ -1,7 +1,16 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-window.ts，提交 ef433a5d15922105aabb4b9eb8f68063a2acc0d8。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-window.ts，提交 9ffa3a5c85a244fa82ebb9121bf50b19922bf708。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugin-kit 里 npm run sync-api。
 // 插件小窗页面里的窗口按钮（接口 1.41，docs/plugin-windows.md §7 W2、W3，docs/plugins.md §9.46）：window.js 给，插件后台没有。
-// 纯类型，插件仓库 sync-api 一起复制。以后对外。
+// 纯类型和常量，插件仓库 sync-api 一起复制。以后对外。
+
+/**
+ * plugin.json 里小窗 `width`、`height` 的上下限（逻辑像素，超了夹回来）。1.46 起上限是 2560 × 1600（以前 1200 × 900）：
+ * 开窗时 Rust 还会把大小夹进那块屏的工作区（宽、高各夹各的），所以写大了不会出屏幕，小屏上只是铺满（docs/plugin-windows.md §7）。
+ */
+export const PLUGIN_WINDOW_MIN_WIDTH = 120;
+export const PLUGIN_WINDOW_MAX_WIDTH = 2560;
+export const PLUGIN_WINDOW_MIN_HEIGHT = 60;
+export const PLUGIN_WINDOW_MAX_HEIGHT = 1600;
 
 /**
  * 页面里 cirra 多的这几样。老 Cirra 没有：用前看 `typeof cirra.maximize === "function"`（minimize 同理），没有就别显示按钮。

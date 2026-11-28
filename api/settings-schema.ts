@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-schema.ts，提交 ef433a5d15922105aabb4b9eb8f68063a2acc0d8。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-schema.ts，提交 9ffa3a5c85a244fa82ebb9121bf50b19922bf708。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugin-kit 里 npm run sync-api。
 // 设置描述：所有模块共用的格式（docs/extensions.md §3）。v0.13 的通知模组是第一个用它的 Cirra 模块；
 // v0.14 的托盘、设置窗口都只认这个格式。前端用 `import type` 引用。
@@ -226,11 +226,34 @@ export type SettingValues = Record<string, boolean | string | number | string[] 
  * needsConsent（装什么、多大、许可，同意后带 confirm 再做一次）和 task（进度另外推）给设置窗口。
  */
 export type SetResult =
-  | { result: "ok" }
+  /**
+   * `note`（接口 1.42，docs/plugins.md §9.47）：做完了一句说明（「查了 3 个，没有新视频」），写在她那句「好了」的气泡下面。
+   * 只做事、不改设置的按钮用得上；一行，不超过 ACTION_NOTE_MAX 个字，长的截短。以后对外。
+   */
+  | { result: "ok"; note?: string }
   | { result: "invalid"; reason: string }
   /** `retry`：同意以后做什么（带 confirm: true）。 */
   | { result: "needsConsent"; consent: { text: string; [key: string]: unknown }; retry?: { action: string; params: Record<string, unknown> } }
   | { result: "task"; task: string };
+
+/** 按钮做完那句说明（SetResult 的 note）最多几个字，多的截短、末尾是「…」。 */
+export const ACTION_NOTE_MAX = 60;
+
+/** 插件交回的说明收拾成一行：不是字符串、空的不要；空白、换行并成一个空格；太长截短。 */
+export function cleanNote(note: unknown): string | undefined {
+  if (typeof note !== "string") return undefined;
+  const one = note.replace(/\s+/g, " ").trim();
+  if (!one) return undefined;
+  const chars = [...one];
+  return chars.length > ACTION_NOTE_MAX ? `${chars.slice(0, ACTION_NOTE_MAX - 1).join("")}…` : one;
+}
+
+/** 结果里的说明收拾好：ok 以外的、没写说明的原样交回；ok 里写坏的说明去掉。 */
+export function cleanResult(outcome: SetResult): SetResult {
+  if (outcome?.result !== "ok" || !("note" in outcome)) return outcome;
+  const note = cleanNote(outcome.note);
+  return note ? { result: "ok", note } : { result: "ok" };
+}
 
 /** visibleIf 满足没有。 */
 export function isVisible(item: SettingItem, values: SettingValues): boolean {
@@ -238,6 +261,9 @@ export function isVisible(item: SettingItem, values: SettingValues): boolean {
   // 写成数组：是其中一个就显示（v0.19：「让她用工具」在 OpenAI 兼容接口和插件加的接口下都有）
   return Object.entries(item.visibleIf).every(([id, want]) => (Array.isArray(want) ? want.includes(values[id] as string) : values[id] === want));
 }
+
+/** 托盘里画得出来、能钉进快捷的：开关、单选、不用填东西的按钮（设置窗口的星标、sidecar 给托盘的插件项都照这个）。 */
+export const isPinnable = (item: SettingItem) => item.type === "toggle" || item.type === "select" || (item.type === "action" && !item.inputs?.length);
 
 /** 表格的一行显示成什么（老写法是一段文字）。 */
 export const rowLabel = (row: string | ListRow) => (typeof row === "string" ? row : row.label);
