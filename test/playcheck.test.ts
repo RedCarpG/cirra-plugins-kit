@@ -2,7 +2,7 @@
 // 最后一组用命令行跑 test/fixtures/playcheck/shoot.mjs（一页故意埋了毛病），要 playwright，找不到就跳过。
 
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +10,7 @@ import { crc32, deflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error 脚本是 .mjs，没有类型
 import { decodePng, findings, renderedContrast, ringBackground, settle } from "../lib/playcheck.mjs";
-import { tmpBase } from "./tmp.js";
+import { tmpDir } from "./tmp.js";
 
 const KIT = fileURLToPath(new URL("..", import.meta.url));
 
@@ -123,7 +123,7 @@ try {
 
 describe.skipIf(!hasPlaywright)("命令行跑一页埋了毛病的页面", () => {
   it("每种毛病各抓到一处，干净的那页没有发现", () => {
-    const out = mkdtempSync(join(tmpBase(), "playcheck-"));
+    const out = tmpDir("playcheck-");
     const r = spawnSync(process.execPath, [join(KIT, "bin", "cirra-kit.mjs"), "playcheck", "--out", out, "--state", "window.__S", "--", join(KIT, "test", "fixtures", "playcheck", "shoot.mjs"), out], { encoding: "utf8", timeout: 120000 });
     expect(r.status, r.stderr).toBe(0);
     const rows = readFileSync(join(out, "playcheck.tsv"), "utf8").trim().split("\n").slice(1).map((l) => l.split("\t"));

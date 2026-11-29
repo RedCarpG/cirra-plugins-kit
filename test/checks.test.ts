@@ -1,14 +1,14 @@
 // cirra-plugin-kit/checks：图标封面、设置位置两项检查。从 cirra-plugins 的 scripts/pictures.test.ts、place-names.test.ts 搬来（2026-11-20）。
 
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { tmpBase } from "./tmp.js";
+import { tmpDir } from "./tmp.js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { badPlaceNames, pictureProblems, pictureSize, placeNameProblems } from "../lib/checks.js";
 
 let dir: string;
 beforeEach(() => {
-  dir = mkdtempSync(join(tmpBase(), "cirra-kit-checks-"));
+  dir = tmpDir("cirra-kit-checks-");
   mkdirSync(join(dir, "web"));
   mkdirSync(join(dir, "src"));
 });
