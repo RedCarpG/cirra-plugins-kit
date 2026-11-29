@@ -58,7 +58,7 @@ describe("dist", () => {
       permissions: { network: ["api.example.com"], speaksElsewhere: true },
       accounts: [{ label: "Alpha 密钥" }],
       official: true,
-      url: "https://github.com/RedCarpG/cirra-plugin-dist/releases/download/alpha-v1.0.0/alpha-1.0.0.cirraplugin",
+      url: "https://github.com/RedCarpG/cirra-plugins-dist/releases/download/alpha-v1.0.0/alpha-1.0.0.cirraplugin",
     });
     expect(index.plugins[1].group).toBeUndefined();
     // 小游戏（plugin.json 有 game）写 game: true，别的不写这一项
@@ -72,7 +72,7 @@ describe("dist", () => {
     expect(existsSync(join(out, "release", "gamma-1.0.0.cirraplugin"))).toBe(false);
     expect(readFileSync(join(out, "release", ".gitignore"), "utf8")).toMatch(/^\*$/m);
     expect(commands).toHaveLength(2);
-    expect(commands[0]).toContain("gh release create alpha-v1.0.0 release/alpha-1.0.0.cirraplugin -R RedCarpG/cirra-plugin-dist");
+    expect(commands[0]).toContain("gh release create alpha-v1.0.0 release/alpha-1.0.0.cirraplugin -R RedCarpG/cirra-plugins-dist");
   });
 
   it("leaves out what dist.exclude.json lists, and refuses to --only an excluded or unofficial plugin", async () => {

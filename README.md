@@ -107,7 +107,7 @@ describe("cirra-plugin-kit/checks", () => {
 
 ## 发布（cirra-kit dist）
 
-`index.json` 进公开仓库 `RedCarpG/cirra-plugin-dist`（`--repo` 可以换），包放 Release，一个插件一个版本一个 tag。只发 `plugin.json` 里 `official: true`、而且不在仓库根目录 `dist.exclude.json` 里的插件。发之前查包：私人路径、密钥、`git` 邮箱和环境变量 `CIRRA_DIST_PRIVATE` 里写的字、源码映射、仓库外的文件，有就拦下。脚本只写本机文件，不往外推。
+`index.json` 进公开仓库 `RedCarpG/cirra-plugins-dist`（`--repo` 可以换），包放 Release，一个插件一个版本一个 tag。只发 `plugin.json` 里 `official: true`、而且不在仓库根目录 `dist.exclude.json` 里的插件。发之前查包：私人路径、密钥、`git` 邮箱和环境变量 `CIRRA_DIST_PRIVATE` 里写的字、源码映射、仓库外的文件，有就拦下。脚本只写本机文件，不往外推。
 
 几个插件仓库写**同一份** `index.json`，为了互相不覆盖：
 

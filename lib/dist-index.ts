@@ -1,4 +1,4 @@
-// Cirra 设置里「可以安装」的列表：公开仓库 RedCarpG/cirra-plugin-dist 根目录的 index.json。
+// Cirra 设置里「可以安装」的列表：公开仓库 RedCarpG/cirra-plugins-dist 根目录的 index.json。
 // cirra-plugin-kit 的 lib/dist.mjs（cirra-kit dist）生成它，Cirra 读它。不碰 node、不引用别的文件：Cirra 那边照这一份复制或照写。
 //
 // 规矩：两边都忽略不认识的字段（加字段不升 format）；改了已有字段的意思、删字段才升 format，Cirra 不认的 format 整份不用。
