@@ -135,8 +135,11 @@ describe("生成的单元测试能跑", () => {
     scaffold(root, kind, "demo-run");
     const vitest = join(REPO, "node_modules", "vitest", "vitest.mjs");
     writeFileSync(join(root, "vitest.config.mjs"), "export default {};\n");
-    const r = spawnSync(process.execPath, [vitest, "run", "--root", root], { encoding: "utf8", timeout: 120_000 });
-    expect(r.stdout + r.stderr).toMatch(/Tests\s+\d+ passed/);
+    // GitHub Actions 设了 FORCE_COLOR：不关颜色的话「Tests」和数字之间夹着颜色控制字符，下面的正则对不上
+    const env = { ...process.env, NO_COLOR: "1", FORCE_COLOR: "0" };
+    const r = spawnSync(process.execPath, [vitest, "run", "--root", root], { encoding: "utf8", timeout: 120_000, env });
+    // eslint-disable-next-line no-control-regex
+    expect((r.stdout + r.stderr).replace(/\x1b\[[0-9;]*m/g, "")).toMatch(/Tests\s+\d+ passed/);
     expect(r.status).toBe(0);
   }, 150_000);
 });
