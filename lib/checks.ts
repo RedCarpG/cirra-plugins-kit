@@ -7,7 +7,6 @@
 //    2026-11-10、11-14 设置窗口改过两次，插件里还写着【通知与提醒】【Cirra ▸ 台词】【扩展 ▸ 邮件】，叫人去找不存在的页。
 //    下面这张表照 cirra-deskpet 的 src/settings-window/categories.ts：那边加了、改了小类，这里跟着改、升工具包版本。注释不算。
 //
-// 从 cirra-plugins 的 scripts/pictures.test.ts、scripts/place-names.test.ts 搬来（2026-11-20），规则没改，改成对一个插件文件夹查、回问题列表。
 
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";

@@ -1,5 +1,5 @@
 // 编、打包、复制接口：在临时文件夹里搭一个仓库来试，单插件仓库（根目录有 plugin.json）和多插件仓库（plugins/<id>/）都试。
-// 从 cirra-plugins 的 scripts/scripts.test.ts 搬来（2026-11-20），加了单插件仓库和命令行。
+// build、pack 和命令行；多插件仓库和单插件仓库。
 
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -172,6 +172,15 @@ describe("sync-api", () => {
     writeFileSync(join(root, "api", "plugin-api-deeds.ts"), "// old\n");
     expect(sync(root, fake).api).toBe("1.36");
     expect(existsSync(join(root, "api", "plugin-api-deeds.ts"))).toBe(false);
+  });
+
+  it("refuses to copy, and check reports it, when an API file imports a file that is not in FILES", () => {
+    const fake = join(root, "deskpet");
+    const shared = join(fake, "sidecar", "src", "shared");
+    mkdirSync(shared, { recursive: true });
+    for (const name of FILES as string[]) writeFileSync(join(shared, name), name === "plugin-api.ts" ? 'export const PLUGIN_API = "1.47";\nimport type { X } from "./plugin-api-new.js";\n' : "// x\n");
+    expect(() => sync(root, fake)).toThrow(/plugin-api-new\.ts/);
+    expect(check(root, fake)).toContain("plugin-api-new.ts");
   });
 
   it("api/SOURCE.json matches the copies", () => {

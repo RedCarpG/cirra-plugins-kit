@@ -1,7 +1,6 @@
 name: CI
 
-# Actions minutes are limited (private repo, free plan): one run per push to main and per PR, nothing else.
-# Copied from cirra-plugins' ci.yml (2026-11-20) without the per-plugin selection: this repo is small, it always runs everything.
+# One run per push to main and per PR; this repo is small, it always runs everything.
 
 on:
   push:
@@ -30,9 +29,10 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
-      # The plugin API in api/ is a copy of cirra-deskpet's sidecar/src/shared/ (cirra-deskpet docs/plugins.md §6).
-      # cirra-deskpet is private: set the secret CIRRA_DESKPET_TOKEN (fine-grained, Contents: Read-only on
-      # RedCarpG/cirra-deskpet) to compare the copy with the commit recorded in api/SOURCE.json. Without it this step only warns.
+      # The plugin API in api/ is a copy of Cirra's source (cirra-deskpet, sidecar/src/shared/), which is not public.
+      # Maintainers set the secret CIRRA_DESKPET_TOKEN (fine-grained, Contents: Read-only on
+      # RedCarpG/cirra-deskpet) to compare the copy with the commit recorded in api/SOURCE.json.
+      # Without it (forks, pull requests from forks) this step only warns.
       - name: Plugin API matches cirra-deskpet
         env:
           TOKEN: ${{ secrets.CIRRA_DESKPET_TOKEN }}

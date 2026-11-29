@@ -1,6 +1,6 @@
 // cirra-kit new：在临时仓库里各生成一个插件和一个小游戏，查文件齐全、plugin.json 过 build 的检查、生成的测试能跑、
 // 不合法的 id 和已存在的拒绝、单插件仓库里不用。
-// 从 cirra-plugins 的 scripts/new.test.ts 搬来（2026-11-20）：去掉了 changed.mjs（它留在 cirra-plugins），生成的代码能编。
+// cirra-kit new：生成的文件齐、生成的代码能编。
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

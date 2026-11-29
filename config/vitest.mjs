@@ -3,10 +3,9 @@
 //
 // 跑哪些：单插件仓库（根目录有 plugin.json）是 test/**/*.test.ts，多插件仓库是 plugins/*/test/**/*.test.ts。
 // 平衡门槛（test/balance/，方寸远征 0.38.1 起）：整局模拟看通关、倒下几局，调平衡时才跑（cirra-plugin-kit/vitest-balance），默认和 CI 不跑。
-// 用户 2026-11-18 定的，先不管平衡（cirra-plugins docs/minigames.md §9.62）。
+// 先不管平衡：平衡门槛放 test/balance/，默认和 CI 不跑。
 //
 // 不 import "vitest/config"：这个文件在 node_modules/cirra-plugin-kit 里，从这里找 vitest 不一定找得到；配置就是个普通对象。
-// 从 cirra-plugins 的 vitest.config.ts、vitest.balance.config.ts 搬来（2026-11-20），去掉了只给 servers/ 用的 cloudflare 替身。
 
 import { existsSync } from "node:fs";
 import { join } from "node:path";

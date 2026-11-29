@@ -1,5 +1,5 @@
 // 发布准备（lib/dist.mjs）和 index.json 的格式（lib/dist-index.ts）：在临时文件夹里搭一个有几个演示插件的仓库来试。
-// 从 cirra-plugins 的 scripts/dist.test.ts 搬来（2026-11-20），加了「几个仓库发到同一份 index.json」和单插件仓库。
+// cirra-kit dist：编、打包、查包、写 index.json；几个仓库发到同一份 index.json；单插件仓库。
 
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";

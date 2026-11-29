@@ -1,6 +1,6 @@
 # {{name}}（{{id}}）专属规矩
 
-碰这个文件夹的文件时才加载。通用规矩在根目录 `CLAUDE.md`，找文件查 `docs/code-map.md`。**先读 `plugins/{{id}}/docs/README.md`（现状页）。**以 Git 为准。
+碰这个文件夹的文件时才加载。仓库根目录有通用规矩（`CLAUDE.md`）、代码地图的，先照那边。**先读 `plugins/{{id}}/docs/README.md`（现状页）。**以 Git 为准。
 
 ## 必须守的
 
@@ -10,7 +10,7 @@
 - `src/index.ts` 只接线；规则放纯函数文件（`src/rules.ts` 这类）。
 - 代码里不写 API key、token；要账号的写 `plugin.json` 的 `accounts`，值用 `cirra.secrets`。数据只写 `cirra.data.path()`。
 - `plugin.json` 的 `permissions` 照实写，权限变了用户要再同意一次。
-- 推之前：`git fetch`，看 `origin/DEV` 上这个游戏的版本号有没有被别的分支占了（`plugin.json`、`CHANGELOG.md`），再把 `origin/DEV` 合进来（merge，不 rebase）。
+- 推之前：`git fetch`，看主分支上这个游戏的版本号有没有被别的分支占了（`plugin.json`、`CHANGELOG.md`），再把主分支合进来。
 
 ## 按需删（用不上的整条删掉）
 
@@ -30,5 +30,3 @@
 | 现状、版本、等用户定的 | `plugins/{{id}}/docs/README.md` |
 | 已定的决定、报哪些事迹、发哪些凭证、认哪些凭证 | `plugins/{{id}}/docs/decisions.md` |
 | （加一行：做什么 → 读哪篇） | |
-| 界面文字怎么写 | 仓库 `docs/wording.md` |
-| 哪个文件管什么 | 仓库 `docs/code-map.md` |

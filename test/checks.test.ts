@@ -1,4 +1,4 @@
-// cirra-plugin-kit/checks：图标封面、设置位置两项检查。从 cirra-plugins 的 scripts/pictures.test.ts、place-names.test.ts 搬来（2026-11-20）。
+// cirra-plugin-kit/checks：图标封面、设置位置两项检查。
 
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

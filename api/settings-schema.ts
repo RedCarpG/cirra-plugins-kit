@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-schema.ts，提交 9ffa3a5c85a244fa82ebb9121bf50b19922bf708。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-schema.ts，提交 130b9a4a3064e00e744139ec9caa898220c4bbc0。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugin-kit 里 npm run sync-api。
 // 设置描述：所有模块共用的格式（docs/extensions.md §3）。v0.13 的通知模组是第一个用它的 Cirra 模块；
 // v0.14 的托盘、设置窗口都只认这个格式。前端用 `import type` 引用。
@@ -25,6 +25,19 @@ export interface SettingOption {
   category?: string;
 }
 
+/**
+ * 改了一项设置以后会怎样，她说哪一类话（docs/settings-announce.md §1）：
+ * - `visible`：改了马上看得见（大小、位置、样子、打开一个窗口），不说
+ * - `self`：这个模块自己会说一句（开始专注说「25 分钟后叫你」、开一局游戏），设置这边不再说
+ * - `state`：开关、选项，说新状态（「剪贴板助手开了」「专注多久换成「40 分钟」了」）
+ * - `act`：做了一件事，按按钮上的动词说（开始了、停了、加上了、查过了……，打开窗口、文件夹的不说）
+ * - `remove`：删掉、清空、取消一样东西，说是哪一个（「「开会」取消了」「对话记录清空了」）
+ * - `{ say }`：用这一项自己的台词种类（开关是 `<say>-on`、`<say>-off`，别的就是 `<say>`），比如免打扰
+ * 没写的：开关、单选算 state；滑杆、填字、数字、颜色、状态、图算 visible；按钮、表格里的按钮算 act。
+ * 插件也能写；不认识这个字段的老 Cirra 照旧从 type 推（插件接口暂未开放，等用户决定）。
+ */
+export type SettingEffect = "visible" | "self" | "state" | "act" | "remove" | { say: string };
+
 interface ItemBase {
   id: string;
   label: string;
@@ -42,10 +55,9 @@ interface ItemBase {
   disabled?: boolean;
   /** 放进快捷设置（v0.14）。 */
   quick?: boolean;
-  /**
-   * 改了以后她不说（docs/settings-announce.md）：改了马上看得见效果、或者会来回调的（大小、位置、样子），
-   * 说「改好了」是多余的。没写的照常说。
-   */
+  /** 改了以后会怎样、她说哪一类话（docs/settings-announce.md §1）。段、模块上也能写，近的那层优先；都没写就从 type 推。 */
+  effect?: SettingEffect;
+  /** 老写法（2026-11-12）：false 等于 `effect: "visible"`。Cirra 自己的项都换成了 effect；插件可能还在用，照旧认。 */
   announce?: boolean;
   /** 放进简易设置窗口（v0.25 第②步，docs/settings-v2.md §3.4）：新人最常改的一两项。没写的只在详细设置里。 */
   basic?: boolean;
@@ -111,8 +123,10 @@ export interface ActionDef {
   primary?: boolean;
   /** 点了顺便打开同一模块的这一段（合着的卡片）。 */
   opens?: string;
-  /** 只是听听、看看，不改设置（念法的「试听」「试一句…」）：做完她不说「改好了」。 */
+  /** 只是听听、看看，不改设置（念法的「试听」「试一句…」）：做完她不说话。老写法，等于 `effect: "visible"`；插件还在用，照旧认。 */
   quiet?: boolean;
+  /** 点了以后会怎样（SettingEffect）；不写的跟这张表所在的项、段、模块，再不写就是 act，按 label 的动词说。 */
+  effect?: SettingEffect;
 }
 
 /** 表格的一行。`actions` 是这一行能做的操作（ActionDef 的 id），`params` 做的时候一起交回模块。 */
@@ -157,7 +171,8 @@ export type SettingItem =
   | (ItemBase & { type: "list"; source: string; rowActions?: ActionDef[]; actions?: ActionDef[]; compactAction?: ActionDef; trayClick?: string; empty?: string; searchRows?: boolean })
   /** 一个按钮（比如声音模块的「让出显卡」）；`action` 是交回模块的动作名。 */
   /** `url`：打开网页的按钮（比如声音工作室），点了用浏览器打开这个 http(s) 地址，不交回模块。 */
-  | (ItemBase & { type: "action"; action: string; inputs?: ActionInput[]; confirm?: string; url?: string; primary?: boolean; pickFile?: PickFile })
+  /** `button`：设置窗口里右边按钮上写什么（「重启」「恢复」），左边照写 label；不写就从 label 开头的动词拆（docs/settings-scan.md §2）。 */
+  | (ItemBase & { type: "action"; action: string; inputs?: ActionInput[]; confirm?: string; url?: string; primary?: boolean; pickFile?: PickFile; button?: string })
   /** 只读的一行状态（比如显卡占用、连上没有）。值是要显示的文字。`busy`：正在做（量占用空间），文字前面转个圈。 */
   | (ItemBase & { type: "status"; busy?: boolean })
   /** 一张图（比如插件 wechat 扫码绑定的二维码）。值是 data:image/… 的网址，别的不画。托盘不管。 */
@@ -182,6 +197,8 @@ export type SettingItem =
 export interface SettingSection {
   id: string;
   title: string;
+  /** 这一段的项改了以后会怎样（SettingEffect）；项上写了的听项的。 */
+  effect?: SettingEffect;
   /** 设置窗口里单拉出来做这个模块下面的一个子栏（比如「通知 ▸ 记录」）；托盘照常放在模块的子菜单里。 */
   page?: boolean;
   /**
@@ -203,6 +220,8 @@ export interface SettingsSchema {
   title: string;
   /** 模块的符号（🔔 通知、🔊 声音），托盘里模块名、快捷和最近里属于它的项前面都带上。 */
   icon?: string;
+  /** 整个模块改了都会怎样（SettingEffect，3D 光照、滤镜整个都是 visible）；段、项上写了的听它们的。 */
+  effect?: SettingEffect;
   schemaVersion: number;
   sections: SettingSection[];
   /**

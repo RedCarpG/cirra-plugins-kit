@@ -1,6 +1,5 @@
-// 「可以安装」的列表（cirra-deskpet 的 docs/plugins-page.md §8）：公开仓库 RedCarpG/cirra-plugin-dist 根目录的 index.json。
-// cirra-plugin-kit 的 lib/dist.mjs（cirra-kit dist）生成它，Cirra 读它。不碰 node、不引用别的文件：主线照这一份复制或照写（cirra-plugins 的 docs/dist.md）。
-// 从 cirra-plugins 的 shared/dist-index.ts 原样搬来（2026-11-20）。
+// Cirra 设置里「可以安装」的列表：公开仓库 RedCarpG/cirra-plugin-dist 根目录的 index.json。
+// cirra-plugin-kit 的 lib/dist.mjs（cirra-kit dist）生成它，Cirra 读它。不碰 node、不引用别的文件：Cirra 那边照这一份复制或照写。
 //
 // 规矩：两边都忽略不认识的字段（加字段不升 format）；改了已有字段的意思、删字段才升 format，Cirra 不认的 format 整份不用。
 // 包放在 GitHub Release 里，一个插件的一个版本一个 tag（<id>-v<version>），发出去就不再改：内容变了必须升版本号。
@@ -41,7 +40,7 @@ export interface DistPlugin {
   url: string;
   /** plugin.json 的 official。现在只收 true 的；留着这个字段是以后可能有「非官方」的另一份列表。 */
   official: boolean;
-  /** 小游戏（plugin.json 有 game）：true。主线游戏中心的「找新游戏」靠它认（cirra-deskpet 的 docs/game-center.md）；不是小游戏的不写。 */
+  /** 小游戏（plugin.json 有 game）：true。主线游戏中心的「找新游戏」靠它认；不是小游戏的不写。 */
   game?: boolean;
 }
 

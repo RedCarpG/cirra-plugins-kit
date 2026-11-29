@@ -1,0 +1,11 @@
+# 更新记录
+
+| 版本 | 日期 | 改了什么 |
+| --- | --- | --- |
+| 0.6.0 | 2026-11-29 | 接口 1.46 → **1.47**（设置描述 `settings-schema.ts` 加了几样，插件接口 `plugin-api.ts`、`plugin-games.ts` 只改说明）。新文件 `plugin-api-sky.ts`；`sync-api`、`check-api` 会查接口引了名单里没有的文件（这次漏过 `plugin-api-sky.ts`，比的时候还说一样）。加 MIT 许可；README 改成给外面的人看的，更新记录挪到这里。新插件、新游戏的模板里去掉了只在某个仓库才有的规矩。插件仓库不用改代码 |
+| 0.5.0 | 2026-11-28 | 接口 1.41 → **1.46**：1.42 设置按钮做完交回 `note`、1.43 通知链接能开插件自己的小窗、1.44 长音频转文字 `cirra.voice.transcribe`（`PluginAudio`、`voice` 挪进新文件 `plugin-api-voice.ts`）、1.45 拖来的链接交给插件读（`contributes.linkReaders`、`cirra.links.onRead`，新文件 `plugin-api-links.ts`）、1.46 小窗大小上限 1200 × 900 → **2560 × 1600**（`PLUGIN_WINDOW_MAX_WIDTH` / `_HEIGHT`，开窗时再夹进屏幕工作区）。插件仓库：`plugin.json` 小窗写到 1200 × 900 以上的把 `cirra.api` 升到 1.46（老 Cirra 会夹回 1200 × 900）；测试里 `satisfies CirraHost` 的假 cirra 要补 `voice`、`links` 里新加的方法 |
+| 0.4.0 | 2026-11-28 | 接口 1.40 → **1.41**：新文件 `plugin-api-window.ts`，类型 `CirraPageWindow`（小窗页面的 `cirra.maximize()`、`maximized()`、`onMaximize(fn)`、`minimize()`，只有 `window.js` 给，插件后台的 `CirraHost` 没变），`plugin-api.ts` 里 `export *` 出来。插件仓库：用这几个方法的把 `plugin.json` 的 `cirra.api` 升到 1.41，用前看 `typeof cirra.maximize === "function"` |
+| 0.3.0 | 2026-11-28 | 接口仍是 1.40：`PluginWindowSpec` 加可选的 `maximizable?: boolean`（双击 `cirra.drag` 那块铺满工作区，再双击回原样，要 `resizable: true`）。插件仓库不用改代码，想用就在 `plugin.json` 的窗口里写 `"maximizable": true` |
+| 0.2.0 | 2026-11-22 | 加 `cirra-kit playcheck`（`lib/playcheck.mjs`）：截图时顺便量字号、对比度、交叠、伸出窗口、页面报错、NaN。插件仓库不用改代码 |
+| 0.1.1 | 2026-11-20 | 接口仍是 1.40，`plugin-api-character.ts` 的 `accent` 说明改成「你给人物单独挑的颜色优先」，只改注释 |
+| 0.1.0 | 2026-11-20 | 第一版：插件接口（1.40）、`cirra-kit` 命令行、共用 tsconfig 和 vitest 配置、两项检查、模板。`dist` 只动本仓库的条目，加 `--remove` |
