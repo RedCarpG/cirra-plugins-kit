@@ -102,7 +102,7 @@ describe("链到的 GitHub 仓库", () => {
     const root = tmpDir("scan-self-");
     execFileSync("git", ["init", "-q", root]);
     execFileSync("git", ["-C", root, "remote", "add", "origin", "git@github.com:Me/Game.git"]);
-    writeFileSync(join(root, "plugin.json"), '{ "source": "https://github.com/me/game" }\n');
+    writeFileSync(join(root, "plugin.json"), '{ "source": "https://github.com/me/game" }\n'); // scan:allow
     execFileSync("git", ["-C", root, "add", "plugin.json"]);
     expect(selfRepo(root)).toBe("Me/Game");
     expect(await deadRepoLinks(root, undefined, async () => new Response("{}", { status: 404 }))).toEqual([]);
