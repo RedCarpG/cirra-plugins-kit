@@ -129,7 +129,15 @@ describe("cirra-plugins-kit/checks", () => {
 - 私人的字：git 的 `user.email`，和环境变量 `CIRRA_DIST_PRIVATE`（逗号隔开，比如你的名字）；
 - `--links`：链到的 GitHub 仓库外人打不打得开（私有的、删了的都算）。要联网；CI 里给 `CIRRA_SCAN_TOKEN: ${{ secrets.GITHUB_TOKEN }}` 免得撞限额。
 
-故意要留的一行（测试里造的假密钥之类）在同一行写上 `scan:allow`。只查现在的文件，不查历史。
+测试里常用的占位用户名（`me`、`u`、`user`、`runner`、`nobody`……）不算个人路径；git 的 SSH 地址（`git@github.com`）、高清图文件名（`icon@2x.png`）不算邮箱。故意要留的一行（测试里造的假密钥之类）在同一行写上 `scan:allow`。只查现在的文件，不查历史。报出来的字会遮掉用户名、邮箱前缀、密钥本体，CI 日志公开也不怕。
+
+不公开的部分（私人的开发文档、给 AI 的规矩）写进 `package.json`，不查：
+
+```json
+{ "cirraScan": { "skip": ["docs/", "CHANGELOG.md", "CLAUDE.md", ".claude/"] } }
+```
+
+以 `/` 结尾的是文件夹，别的是一个文件（也认同名的文件夹）。
 
 ## 截图时顺便查（cirra-kit playcheck）
 
