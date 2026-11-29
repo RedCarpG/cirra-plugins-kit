@@ -1,4 +1,4 @@
-// cirra-plugin-kit/checks：图标封面、设置位置两项检查。
+// cirra-plugins-kit/checks：图标封面、设置位置两项检查。
 
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

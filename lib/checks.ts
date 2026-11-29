@@ -1,4 +1,4 @@
-// 每个插件都该过的两项检查，游戏仓库在自己的测试里调（import { pictureProblems, placeNameProblems } from "cirra-plugin-kit/checks"）：
+// 每个插件都该过的两项检查，游戏仓库在自己的测试里调（import { pictureProblems, placeNameProblems } from "cirra-plugins-kit/checks"）：
 //
 // 1. 图标、封面（plugin.json 的 icon、game.cover；主线接口 1.36）：文件在、在 web/ 里、不超大小、图标正方形、封面 16:9，
 //    coverPixelated 只能是 true/false 并且要有封面。规矩照 api/plugin-api-theme.ts（只在主线改）。主线那边写错了只是丢掉这一项、

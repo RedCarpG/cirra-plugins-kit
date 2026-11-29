@@ -23,7 +23,7 @@ const HELP = `cirra-kit <命令>
   pack [<id>...]              打成 packages/<id>-<版本>.cirraplugin
   dist --out <目录> [--only a,b] [--remove x,y] [--repo o/name]
   new plugin|game <id> [--name 中文名]
-  sync-api [--from <目录>]    （只在 cirra-plugin-kit 仓库里）
+  sync-api [--from <目录>]    （只在 cirra-plugins-kit 仓库里）
   check-api [--from <目录>]
   version
   playcheck [--out 目录] [--min-px 12] [--min-contrast 3] [--state 表达式] -- <截图脚本> [参数…]`;
@@ -89,11 +89,11 @@ async function main() {
       const from = resolve(at >= 0 ? args[at + 1] : process.env.CIRRA_DESKPET || join(root, "..", "cirra-deskpet"));
       if (cmd === "check-api") {
         const bad = check(KIT, from);
-        if (bad.length) throw new Error(`工具包 api/ 里这几个和 ${from} 的不一样：${bad.join("、")}。接口只在主线改，改完在 cirra-plugin-kit 里 npm run sync-api、发新版本。`);
+        if (bad.length) throw new Error(`工具包 api/ 里这几个和 ${from} 的不一样：${bad.join("、")}。接口只在主线改，改完在 cirra-plugins-kit 里 npm run sync-api、发新版本。`);
         console.log(`工具包 api/ 和 ${from} 的一样`);
         return;
       }
-      if (KIT.split(sep).includes("node_modules")) throw new Error("sync-api 只在 cirra-plugin-kit 自己的仓库里跑：这里是装进 node_modules 的副本，改了会被下次 npm install 盖掉");
+      if (KIT.split(sep).includes("node_modules")) throw new Error("sync-api 只在 cirra-plugins-kit 自己的仓库里跑：这里是装进 node_modules 的副本，改了会被下次 npm install 盖掉");
       const { commit, api } = sync(KIT, from);
       console.log(`复制好了：接口 ${api}，cirra-deskpet ${commit.slice(0, 7)}`);
       return;
@@ -120,7 +120,7 @@ async function main() {
       const { kitApiVersion } = await import("../lib/build.mjs");
       const pkg = JSON.parse(readFileSync(join(KIT, "package.json"), "utf8"));
       const source = JSON.parse(readFileSync(join(KIT, "api", "SOURCE.json"), "utf8"));
-      console.log(`cirra-plugin-kit ${pkg.version}，接口 ${kitApiVersion()}（cirra-deskpet ${String(source.commit).slice(0, 7)}）`);
+      console.log(`cirra-plugins-kit ${pkg.version}，接口 ${kitApiVersion()}（cirra-deskpet ${String(source.commit).slice(0, 7)}）`);
       return;
     }
     case undefined:

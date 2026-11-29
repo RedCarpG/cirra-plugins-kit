@@ -1,5 +1,5 @@
 // ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-links.ts，提交 130b9a4a3064e00e744139ec9caa898220c4bbc0。
-// ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugin-kit 里 npm run sync-api。
+// ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // Cirra 插件接口里「拖来的链接交给插件读」那几样（接口 1.45，docs/plugins.md §9.50）。plugin-api.ts 全部再导出；
 // 插件仓库的 sync-api 把这个文件和 plugin-api.ts 一起复制。只放类型和常量，不碰 Node。
 //

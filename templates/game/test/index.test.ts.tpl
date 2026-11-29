@@ -1,7 +1,7 @@
 // 入口：一局完了记成绩、报小结；plugin.json 的 game 段对得上窗口。
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { CirraHost } from "cirra-plugin-kit/api";
+import type { CirraHost } from "cirra-plugins-kit/api";
 import plugin, { WINDOW } from "../src/index.js";
 
 const manifest = JSON.parse(readFileSync(new URL("../plugin.json", import.meta.url), "utf8"));

@@ -52,7 +52,7 @@ function writeDemo(dir: string) {
   writeFileSync(
     join(dir, "src", "index.ts"),
     [
-      'import type { CirraHost } from "cirra-plugin-kit/api";',
+      'import type { CirraHost } from "cirra-plugins-kit/api";',
       'import { greet } from "./greet.js";',
       "export default { activate(cirra: CirraHost) { return greet(cirra.plugin.id); } };",
       "",
@@ -113,7 +113,7 @@ describe.each(["workspace", "single"] as const)("build（%s）", (layout) => {
     expect(b.stderr).toBe("");
     expect(b.stdout).toContain("demo 1.2.3");
     expect(run("pack").stdout).toContain("demo-1.2.3.cirraplugin");
-    expect(run("version").stdout).toMatch(/cirra-plugin-kit \d+\.\d+\.\d+，接口 \d+\.\d+/);
+    expect(run("version").stdout).toMatch(/cirra-plugins-kit \d+\.\d+\.\d+，接口 \d+\.\d+/);
     const bad = run("nope");
     expect(bad.status).toBe(1);
     expect(bad.stderr).toContain("不认识的命令");

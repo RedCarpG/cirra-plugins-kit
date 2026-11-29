@@ -10,8 +10,8 @@
 - `stage`：`"window"`（单独一个小窗，像棋枰）、`"overlay"`（透明的桌面层，铺在桌面上，像方寸远征，窗口 `layer: "overlay"`）、`"wallpaper"`。`window` 是 `contributes.windows` 里那个小窗的 id。
 - `minutes`（列表里写的一局多久）、`tags`（最多 4 个、每个最多 8 字，聊天里「来一盘……」按它找）、`cover`（`web/` 里 16:9 的图）。
 - 可选：`dock`（游戏中心详情页底部钉一块网页，`{ "file": "web/town.html", "height": 176 }`，插件那边窗口名叫 `dock`）、`talk`（让她用模型说话，要 `permissions.talk`）、`breakRound`（休息提醒里多一个「玩一局」）、`coverPixelated`。
-- 写了的图标、封面会被工具包的 `cirra-plugin-kit/checks`（`pictureProblems`）查：文件在 `web/` 里、图标正方形、封面 16:9、不超大小。
-- 所有字段的定义在工具包 cirra-plugin-kit 的 `api/plugin-games.ts`（只在主线改，这里不许手改）。
+- 写了的图标、封面会被工具包的 `cirra-plugins-kit/checks`（`pictureProblems`）查：文件在 `web/` 里、图标正方形、封面 16:9、不超大小。
+- 所有字段的定义在工具包 cirra-plugins-kit 的 `api/plugin-games.ts`（只在主线改，这里不许手改）。
 
 ## 开发
 

@@ -1,20 +1,20 @@
-# cirra-plugin-kit
+# cirra-plugins-kit
 
 做 [Cirra](#关于-cirra)（Windows 上的 AI 桌宠）插件和小游戏用的工具：插件接口的类型、编译打包发布的命令行、共用的 TypeScript 和 vitest 配置、每个插件都该过的两项检查、新插件的模板。
 
-插件仓库依赖这个仓库的某个**标签版本**（`github:RedCarpG/cirra-plugin-kit#vX.Y.Z`）：工具改了，哪个仓库想跟再升，不会被别人的改动拖着走。改了什么见 [CHANGELOG.md](CHANGELOG.md)。
+插件仓库依赖这个仓库的某个**标签版本**（`github:RedCarpG/cirra-plugins-kit#vX.Y.Z`）：工具改了，哪个仓库想跟再升，不会被别人的改动拖着走。改了什么见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 里面有什么
 
 | 东西 | 在哪 | 怎么用 |
 | --- | --- | --- |
-| 插件接口 | `api/`（`SOURCE.json` 记着是 Cirra 哪个版本的接口） | `import type { CirraHost } from "cirra-plugin-kit/api"`；别的文件 `cirra-plugin-kit/api/plugin-games` 这样写 |
+| 插件接口 | `api/`（`SOURCE.json` 记着是 Cirra 哪个版本的接口） | `import type { CirraHost } from "cirra-plugins-kit/api"`；别的文件 `cirra-plugins-kit/api/plugin-games` 这样写 |
 | 命令行 `cirra-kit` | `bin/cirra-kit.mjs`，实现在 `lib/` | `build`、`dev`、`pack`、`dist`、`new`、`version`、`playcheck`，见下 |
 | 截图时顺便查（字号、对比度、交叠、报错） | `lib/playcheck.mjs` | `cirra-kit playcheck -- <截图脚本>`，见「截图时顺便查」 |
-| 共用的 tsconfig | `tsconfig.base.json` | `"extends": "cirra-plugin-kit/tsconfig.json"` |
-| 共用的 vitest 配置 | `config/vitest.mjs`、`config/vitest-balance.mjs` | `export { default } from "cirra-plugin-kit/vitest"` |
+| 共用的 tsconfig | `tsconfig.base.json` | `"extends": "cirra-plugins-kit/tsconfig.json"` |
+| 共用的 vitest 配置 | `config/vitest.mjs`、`config/vitest-balance.mjs` | `export { default } from "cirra-plugins-kit/vitest"` |
 | 两项检查 | `lib/checks.ts` | `pictureProblems`（图标、封面）、`placeNameProblems`（写的「大类 ▸ 小类」设置位置），在自己的测试里调 |
-| `index.json` 的格式 | `lib/dist-index.ts` | `cirra-plugin-kit/dist-index`；`dist` 用它 |
+| `index.json` 的格式 | `lib/dist-index.ts` | `cirra-plugins-kit/dist-index`；`dist` 用它 |
 | 新插件模板 | `templates/` | `cirra-kit new plugin\|game <id>`（只在多插件仓库里） |
 
 命令行认两种仓库：根目录有 `plugin.json` 的是**单插件仓库**（比如一个游戏一个仓库），否则是**多插件仓库**（`plugins/<id>/plugin.json`）。都在仓库根目录跑，产物都在根目录的 `dist/<id>/`、`packages/`。
@@ -50,7 +50,7 @@ cirra-kit check-api / sync-api                 只给维护这个仓库的人用
   },
   "devDependencies": {
     "@types/node": "^22.20.5",
-    "cirra-plugin-kit": "github:RedCarpG/cirra-plugin-kit#v0.6.0",
+    "cirra-plugins-kit": "github:RedCarpG/cirra-plugins-kit#v0.6.0",
     "typescript": "~6.0.3",
     "vitest": "^5.0.5"
   }
@@ -64,7 +64,7 @@ cirra-kit check-api / sync-api                 只给维护这个仓库的人用
 
 ```json
 {
-  "extends": "cirra-plugin-kit/tsconfig.json",
+  "extends": "cirra-plugins-kit/tsconfig.json",
   "include": ["src/**/*.ts", "test/**/*.ts"]
 }
 ```
@@ -72,30 +72,30 @@ cirra-kit check-api / sync-api                 只给维护这个仓库的人用
 `vitest.config.ts`、`vitest.balance.config.ts` 各一行：
 
 ```ts
-export { default } from "cirra-plugin-kit/vitest";
-export { default } from "cirra-plugin-kit/vitest-balance";
+export { default } from "cirra-plugins-kit/vitest";
+export { default } from "cirra-plugins-kit/vitest-balance";
 ```
 
-跑 `test/**/*.test.ts`，平衡门槛 `test/balance/` 只在 `test:balance` 里跑。要加自己的设置：`import { cirraTest } from "cirra-plugin-kit/vitest"`，写 `export default { test: { ...cirraTest(), testTimeout: 20000 } }`。
+跑 `test/**/*.test.ts`，平衡门槛 `test/balance/` 只在 `test:balance` 里跑。要加自己的设置：`import { cirraTest } from "cirra-plugins-kit/vitest"`，写 `export default { test: { ...cirraTest(), testTimeout: 20000 } }`。
 
 接口：
 
 ```ts
-import type { CirraHost, CirraPlugin } from "cirra-plugin-kit/api";
-import { apiFits, PLUGIN_TALK_LEVELS } from "cirra-plugin-kit/api";   // 常量、小函数照样能用，esbuild 打进包里
+import type { CirraHost, CirraPlugin } from "cirra-plugins-kit/api";
+import { apiFits, PLUGIN_TALK_LEVELS } from "cirra-plugins-kit/api";   // 常量、小函数照样能用，esbuild 打进包里
 ```
 
-接口是从包名引的（`package.json` 的 `exports` 把 `cirra-plugin-kit/api` 指到 `api/plugin-api.ts`）：tsc（`NodeNext`）、esbuild、vitest 都原生认，不用配 path 映射。vitest 默认不转 `node_modules` 里的文件，共用配置里写了 `server.deps.inline: ["cirra-plugin-kit"]`，接口里的 `.ts` 才会被转。
+接口是从包名引的（`package.json` 的 `exports` 把 `cirra-plugins-kit/api` 指到 `api/plugin-api.ts`）：tsc（`NodeNext`）、esbuild、vitest 都原生认，不用配 path 映射。vitest 默认不转 `node_modules` 里的文件，共用配置里写了 `server.deps.inline: ["cirra-plugins-kit"]`，接口里的 `.ts` 才会被转。
 
 两项检查，加一个 `test/kit-checks.test.ts`：
 
 ```ts
 import { fileURLToPath } from "node:url";
-import { pictureProblems, placeNameProblems } from "cirra-plugin-kit/checks";
+import { pictureProblems, placeNameProblems } from "cirra-plugins-kit/checks";
 import { describe, expect, it } from "vitest";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-describe("cirra-plugin-kit/checks", () => {
+describe("cirra-plugins-kit/checks", () => {
   it("图标、封面", () => expect(pictureProblems(ROOT)).toEqual([]));
   it("设置位置", () => expect(placeNameProblems(ROOT)).toEqual([]));
 });
@@ -149,7 +149,7 @@ npx cirra-kit playcheck --out playcheck -- test/screens/shoot.mjs
 - 只是加东西、旧的写法照样能用：升第二位（`0.5.0` → `0.6.0`）。修小问题：升第三位。会让插件仓库要改代码或配置的，在 CHANGELOG 里写清怎么改。
 - 插件仓库要跟：改 `package.json` 里的 `#vX.Y.Z`，`npm install`，跑 `typecheck`、`test`、`build`。
 
-本地改工具包、在插件仓库里试：`npm install --install-links <工具包目录>`（装一份拷贝）。不要用 `npm link` 或不带 `--install-links` 的 `file:`：那样是符号链接，esbuild 会把接口的路径注释写成 `../cirra-plugin-kit/api/...`，`dist` 当成「打进了仓库外的文件」拦下，编出来的路径注释也和正式版不一样。试完改回 `github:RedCarpG/cirra-plugin-kit#vX.Y.Z`。
+本地改工具包、在插件仓库里试：`npm install --install-links <工具包目录>`（装一份拷贝）。不要用 `npm link` 或不带 `--install-links` 的 `file:`：那样是符号链接，esbuild 会把接口的路径注释写成 `../cirra-plugins-kit/api/...`，`dist` 当成「打进了仓库外的文件」拦下，编出来的路径注释也和正式版不一样。试完改回 `github:RedCarpG/cirra-plugins-kit#vX.Y.Z`。
 
 ### 接口从哪来（维护者）
 
