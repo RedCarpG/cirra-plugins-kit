@@ -41,10 +41,10 @@ describe("scanRepo", () => {
     mkdirSync(join(root, "src"));
     writeFileSync(join(root, "src", "a.ts"), "export const p = \"D:/Users/me/x\";\n"); // scan:allow
     writeFileSync(join(root, "package-lock.json"), "{\"x\": \"C:/Users/me/\"}\n"); // scan:allow
-    writeFileSync(join(root, "logo.png"), "C:/Users/me/");
+    writeFileSync(join(root, "logo.png"), "C:/Users/me/"); // scan:allow
     writeFileSync(join(root, "untracked.ts"), "C:/Users/me/\n"); // scan:allow
     execFileSync("git", ["-C", root, "add", "src/a.ts", "package-lock.json", "logo.png"]);
-    expect(scanRepo(root, [])).toEqual([{ file: "src/a.ts", line: 1, what: "Windows 的个人路径", text: "D:/Users/" }]);
+    expect(scanRepo(root, [])).toEqual([{ file: "src/a.ts", line: 1, what: "Windows 的个人路径", text: "D:/Users/" }]); // scan:allow
   });
 });
 
@@ -57,7 +57,7 @@ describe("链到的 GitHub 仓库", () => {
   it("外人打不开的（404）报出来，限额到了就说清楚", async () => {
     const root = tmpDir("scan-links-");
     execFileSync("git", ["init", "-q", root]);
-    writeFileSync(join(root, "README.md"), "https://github.com/me/public 和 https://github.com/me/private\n");
+    writeFileSync(join(root, "README.md"), "https://github.com/me/public 和 https://github.com/me/private\n"); // scan:allow
     execFileSync("git", ["-C", root, "add", "README.md"]);
     const fake = async (url: string) => new Response("{}", { status: url.endsWith("/private") ? 404 : 200 });
     expect(await deadRepoLinks(root, undefined, fake)).toEqual([{ repo: "me/private", files: ["README.md"], why: "外人打不开（私有或不存在）" }]);
