@@ -103,7 +103,7 @@ describe("cirra-plugin-kit/checks", () => {
 
 `.gitignore` 至少要有 `node_modules/`、`dist/`、`packages/`、`*.cirraplugin`。
 
-Cirra 加载：本机 `cirra-deskpet/sidecar/local.json` 的 `pluginDirs` 加上游戏仓库的 `dist` 目录（比如 `X:/Project/Cirra/cirra-game-desk-warrior/dist`）。同一个 id 在几个目录里都有时，**排在前面的那个**生效（主线 `sidecar/src/plugins/discover.ts`）；所以搬家时要么把新目录排在 `cirra-plugins/dist` 前面，要么搬完把 `cirra-plugins/dist` 里的旧产物删掉。
+Cirra 加载：本机 `cirra-deskpet/sidecar/local.json` 的 `pluginDirs` 加上游戏仓库的 `dist` 目录（比如和 cirra-deskpet 并排的 `<游戏仓库>/dist`）。同一个 id 在几个目录里都有时，**排在前面的那个**生效（主线 `sidecar/src/plugins/discover.ts`）；所以搬家时要么把新目录排在 `cirra-plugins/dist` 前面，要么搬完把 `cirra-plugins/dist` 里的旧产物删掉。
 
 ### 为什么写 `cirra-plugin-kit/api`，不用 path 映射
 
