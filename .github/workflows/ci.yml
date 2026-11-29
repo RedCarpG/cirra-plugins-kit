@@ -29,6 +29,14 @@ jobs:
       - run: npm run typecheck
       - run: npm test
 
+      # Nothing that should stay private: personal paths, keys, emails, dev-log wording, links to repos outsiders can't open.
+      # CIRRA_DIST_PRIVATE (optional secret, comma separated): extra private strings, e.g. your own name or email.
+      - name: Scan for things that should not be public
+        env:
+          CIRRA_SCAN_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CIRRA_DIST_PRIVATE: ${{ secrets.CIRRA_DIST_PRIVATE }}
+        run: node bin/cirra-kit.mjs scan --links
+
       # The plugin API in api/ is a copy of Cirra's source (cirra-deskpet, sidecar/src/shared/), which is not public.
       # Maintainers set the secret CIRRA_DESKPET_TOKEN (fine-grained, Contents: Read-only on
       # RedCarpG/cirra-deskpet) to compare the copy with the commit recorded in api/SOURCE.json.
@@ -43,6 +51,6 @@ jobs:
           fi
           commit=$(node -p "require('./api/SOURCE.json').commit")
           git init -q ../cirra-deskpet
-          git -C ../cirra-deskpet fetch -q --depth 1 "https://x-access-token:${TOKEN}@github.com/RedCarpG/cirra-deskpet.git" "$commit"
+          git -C ../cirra-deskpet fetch -q --depth 1 "https://x-access-token:${TOKEN}@github.com/RedCarpG/cirra-deskpet.git" "$commit"  # scan:allow（维护者拉私有主线核对接口）
           git -C ../cirra-deskpet checkout -q FETCH_HEAD -- sidecar/src/shared
           node bin/cirra-kit.mjs check-api --from ../cirra-deskpet

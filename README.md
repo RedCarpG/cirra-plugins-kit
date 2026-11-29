@@ -13,6 +13,7 @@
 | 截图时顺便查（字号、对比度、交叠、报错） | `lib/playcheck.mjs` | `cirra-kit playcheck -- <截图脚本>`，见「截图时顺便查」 |
 | 共用的 tsconfig | `tsconfig.base.json` | `"extends": "cirra-plugins-kit/tsconfig.json"` |
 | 共用的 vitest 配置 | `config/vitest.mjs`、`config/vitest-balance.mjs` | `export { default } from "cirra-plugins-kit/vitest"` |
+| 查有没有不该公开的 | `lib/scan.mjs` | `cirra-kit scan [--links]`，见「公开前查一遍」 |
 | 两项检查 | `lib/checks.ts` | `pictureProblems`（图标、封面）、`placeNameProblems`（写的「大类 ▸ 小类」设置位置），在自己的测试里调 |
 | `index.json` 的格式 | `lib/dist-index.ts` | `cirra-plugins-kit/dist-index`；`dist` 用它 |
 | 新插件模板 | `templates/` | `cirra-kit new plugin\|game <id>`（只在多插件仓库里） |
@@ -25,6 +26,7 @@ cirra-kit build --watch [<id>...]  改了就重编（dev 一样）
 cirra-kit pack [<id>...]           打成 packages/<id>-<版本>.cirraplugin（zip，不带 .map）
 cirra-kit dist --out <目录> [--only a,b] [--remove x,y] [--repo o/name]   发布准备，见「发布」
 cirra-kit new plugin|game <id> [--name 中文名]                            多插件仓库里起一个新插件
+cirra-kit scan [--links]                       查仓库里有没有不该公开的东西，见「公开前查一遍」
 cirra-kit version                              工具包版本、接口版本
 cirra-kit playcheck [--out 目录] [--min-px 12] [--min-contrast 3] [--state 表达式] -- <截图脚本> [参数…]
                                                跑截图脚本，每截一张就量一遍，见「截图时顺便查」
@@ -115,6 +117,19 @@ describe("cirra-plugins-kit/checks", () => {
 - 这个仓库的插件不在名单上了（改成非官方、写进 `dist.exclude.json`），照旧从列表里拿掉。
 - 插件整个删掉了、或者搬去了别的仓库又不发了：脚本认不出它是谁的，要明说 `--remove <id>`。`--remove` 这个仓库里还有的插件会报错（那种用 `dist.exclude.json`）。
 - 每次跑之前先在公开仓库的克隆里 `git pull`，跑完、建完 Release 立刻提交推送：两个仓库同时改 `index.json` 时，后推的那个会被拒，`pull --rebase` 后**重跑一次 `dist`** 再推（不要手工合并 `index.json`）。
+
+## 公开前查一遍（cirra-kit scan）
+
+查 git 跟踪的每个文本文件（锁文件、图片、字体不查），有一处就退出码 1，适合放进 CI：
+
+- 个人路径（`C:\Users\…`、`/home/…`）、`docs/local`； <!-- scan:allow -->
+- 各家的密钥和令牌（GitHub、Anthropic、OpenAI、Slack、AWS、Google、Notion、Telegram）、私钥；
+- 邮箱（示例域名和 noreply 不算）；
+- 开发记录的口气（「用户定」「用户说」这类）； <!-- scan:allow -->
+- 私人的字：git 的 `user.email`，和环境变量 `CIRRA_DIST_PRIVATE`（逗号隔开，比如你的名字）；
+- `--links`：链到的 GitHub 仓库外人打不打得开（私有的、删了的都算）。要联网；CI 里给 `CIRRA_SCAN_TOKEN: ${{ secrets.GITHUB_TOKEN }}` 免得撞限额。
+
+故意要留的一行（测试里造的假密钥之类）在同一行写上 `scan:allow`。只查现在的文件，不查历史。
 
 ## 截图时顺便查（cirra-kit playcheck）
 

@@ -27,6 +27,6 @@
 
 | 做什么 | 读 |
 | --- | --- |
-| 现状、版本、等用户定的 | `plugins/{{id}}/docs/README.md` |
+| 现状、版本、还没定的 | `plugins/{{id}}/docs/README.md` |
 | 已定的决定、报哪些事迹、发哪些凭证、认哪些凭证 | `plugins/{{id}}/docs/decisions.md` |
 | （加一行：做什么 → 读哪篇） | |

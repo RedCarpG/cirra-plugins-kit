@@ -107,7 +107,7 @@ describe("dist", () => {
   });
 
   it("refuses to write anything when a package carries private paths, tokens or private strings", async () => {
-    addPlugin("leaky", {}, 'export const where = "D:/Users/nobody/secret.txt";\nexport const t = "ghp_' + "a".repeat(36) + '";\nexport default { activate() {} };\n');
+    addPlugin("leaky", {}, 'export const where = "D:/Users/nobody/secret.txt";\nexport const t = "ghp_' + "a".repeat(36) + '";\nexport default { activate() {} };\n'); // scan:allow（故意造的假路径、假令牌）
     writeFileSync(join(root, "plugins", "leaky", "README.md"), "联系 someone@private.example\n");
     const err = await run({ privateStrings: ["someone@private.example"] }).catch((e: Error) => e);
     expect(err).toBeInstanceOf(Error);
@@ -180,7 +180,7 @@ describe("dist", () => {
   });
 
   it("builds download urls from the repo", () => {
-    expect(urlOf("o/r", "a", "1.2.3")).toBe("https://github.com/o/r/releases/download/a-v1.2.3/a-1.2.3.cirraplugin");
+    expect(urlOf("o/r", "a", "1.2.3")).toBe("https://github.com/o/r/releases/download/a-v1.2.3/a-1.2.3.cirraplugin"); // scan:allow（占位仓库）
   });
 });
 

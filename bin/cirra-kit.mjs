@@ -8,6 +8,7 @@
 //   cirra-kit new plugin|game <id> [--name 中文名]                            多插件仓库里起一个新插件
 //   cirra-kit sync-api [--from <cirra-deskpet>]                                复制主线接口到工具包的 api/（只在工具包仓库里）
 //   cirra-kit check-api [--from <cirra-deskpet>]                               比工具包的 api/ 和主线一样不一样
+//   cirra-kit scan [--links]                                                   查仓库里有没有不该公开的东西（lib/scan.mjs）
 //   cirra-kit version                                                          工具包版本和接口版本
 //   cirra-kit playcheck [--out 目录] [--min-px 12] [--min-contrast 3] [--state 表达式] -- <截图脚本> [参数…]
 //                                                                              截图时顺便量字号、对比度、交叠、报错（lib/playcheck.mjs）
@@ -25,6 +26,7 @@ const HELP = `cirra-kit <命令>
   new plugin|game <id> [--name 中文名]
   sync-api [--from <目录>]    （只在 cirra-plugins-kit 仓库里）
   check-api [--from <目录>]
+  scan [--links]              查仓库里有没有不该公开的东西
   version
   playcheck [--out 目录] [--min-px 12] [--min-contrast 3] [--state 表达式] -- <截图脚本> [参数…]`;
 
@@ -113,6 +115,17 @@ async function main() {
       const hook = pathToFileURL(join(KIT, "lib", "playcheck.mjs")).href;
       const r = spawnSync(process.execPath, ["--import", hook, ...script], { stdio: "inherit", env });
       process.exitCode = r.status ?? 1;
+      return;
+    }
+    case "scan": {
+      const { deadRepoLinks, scanRepo } = await import("../lib/scan.mjs");
+      const { privateStringsFromEnv } = await import("../lib/dist.mjs");
+      const found = scanRepo(root, privateStringsFromEnv());
+      for (const f of found) console.log(`${f.file}:${f.line}  ${f.what}${f.text ? `：${f.text.slice(0, 40)}` : ""}`);
+      const dead = args.includes("--links") ? await deadRepoLinks(root) : [];
+      for (const d of dead) console.log(`链到 ${d.repo}：${d.why}（${d.files.join("、")}）`);
+      if (found.length || dead.length) throw new Error(`\n有 ${found.length + dead.length} 处不该公开的：改掉；故意要留的那一行写上 scan:allow`);
+      console.log(args.includes("--links") ? "没查到不该公开的东西，链到的 GitHub 仓库都打得开" : "没查到不该公开的东西");
       return;
     }
     case "version":
