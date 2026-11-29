@@ -2,6 +2,7 @@
 
 | 版本 | 日期 | 改了什么 |
 | --- | --- | --- |
+| 0.8.1 | 2026-11-29 | `cirra-kit scan --links`：链到这个仓库自己（`origin`）的不算，还没公开时也一样。插件仓库不用改代码 |
 | 0.8.0 | 2026-11-29 | `cirra-kit scan`：`package.json` 的 `cirraScan.skip` 列不公开的文件、文件夹，不查；测试里常用的占位用户名（`me`、`u`、`runner`……）不算个人路径，`git@github.com`、`icon@2x.png` 不算邮箱；报出来的字遮掉用户名、邮箱前缀和密钥本体。发布包查个人路径用同一套占位名。插件仓库不用改代码 |
 | 0.7.0 | 2026-11-29 | 加 `cirra-kit scan [--links]`（`lib/scan.mjs`）：查仓库里有没有个人路径、密钥、邮箱、开发记录的口气、私人的字，`--links` 再查链到的 GitHub 仓库外人打不打得开；这个仓库的 CI 每次都跑。发布包查个人路径时，带盘符的 Windows 路径不再同时算成一处 macOS 路径。插件仓库不用改代码，想用就在 CI 里加一步 `npx cirra-kit scan --links` |
 | 0.6.0 | 2026-11-29 | 接口 1.46 → **1.47**（设置描述 `settings-schema.ts` 加了几样，插件接口 `plugin-api.ts`、`plugin-games.ts` 只改说明）。新文件 `plugin-api-sky.ts`；`sync-api`、`check-api` 会查接口引了名单里没有的文件（这次漏过 `plugin-api-sky.ts`，比的时候还说一样）。发布的默认仓库改成 GitHub 上现在的名字 `RedCarpG/cirra-plugins-dist`（Cirra 本体同时改了认的下载地址）。加 MIT 许可；README 改成给外面的人看的，更新记录挪到这里。新插件、新游戏的模板里去掉了只在某个仓库才有的规矩。**改名**：仓库和包名从 `cirra-plugin-kit` 改成 `cirra-plugins-kit`。插件仓库要改：`package.json` 的依赖写成 `"cirra-plugins-kit": "github:RedCarpG/cirra-plugins-kit#v0.6.0"`；代码、`tsconfig.json`、`vitest*.config.ts` 里的 `cirra-plugin-kit/…` 全部换成 `cirra-plugins-kit/…`；然后 `npm install`、`typecheck`、`test`、`build`。还钉着旧版本的不用急，旧地址 GitHub 会跳到新仓库 |

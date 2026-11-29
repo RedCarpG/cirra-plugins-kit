@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error 脚本是 .mjs，没有类型
-import { deadRepoLinks, githubRepos, scanRepo, scanText, skipListOf, trackedFiles } from "../lib/scan.mjs";
+import { deadRepoLinks, githubRepos, scanRepo, scanText, selfRepo, skipListOf, trackedFiles } from "../lib/scan.mjs";
 import { tmpDir } from "./tmp.js";
 
 const whats = (text: string, priv: string[] = []) => scanText(text, priv).map((f: { what: string }) => f.what);
@@ -96,5 +96,15 @@ describe("链到的 GitHub 仓库", () => {
     const fake = async (url: string) => new Response("{}", { status: url.endsWith("/private") ? 404 : 200 });
     expect(await deadRepoLinks(root, undefined, fake)).toEqual([{ repo: "me/private", files: ["README.md"], why: "外人打不开（私有或不存在）" }]);
     await expect(deadRepoLinks(root, undefined, async () => new Response("{}", { status: 403 }))).rejects.toThrow(/限额/);
+  });
+
+  it("链到自己这个仓库（origin）的不算，还没公开也一样", async () => {
+    const root = tmpDir("scan-self-");
+    execFileSync("git", ["init", "-q", root]);
+    execFileSync("git", ["-C", root, "remote", "add", "origin", "git@github.com:Me/Game.git"]);
+    writeFileSync(join(root, "plugin.json"), '{ "source": "https://github.com/me/game" }\n');
+    execFileSync("git", ["-C", root, "add", "plugin.json"]);
+    expect(selfRepo(root)).toBe("Me/Game");
+    expect(await deadRepoLinks(root, undefined, async () => new Response("{}", { status: 404 }))).toEqual([]);
   });
 });
