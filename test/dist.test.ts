@@ -2,8 +2,8 @@
 // 从 cirra-plugins 的 scripts/dist.test.ts 搬来（2026-11-20），加了「几个仓库发到同一份 index.json」和单插件仓库。
 
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpBase } from "./tmp.js";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpDir } from "./tmp.js";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { checkDistIndex, DIST_INDEX_FORMAT, parseDistIndex } from "../lib/dist-index.js";
@@ -25,7 +25,7 @@ function addPlugin(id: string, extra: Record<string, unknown> = {}, code = "expo
 }
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpBase(), "cirra-dist-repo-"));
+  root = tmpDir("cirra-dist-repo-");
   out = join(root, "out");
   addPlugin("alpha", {
     group: "工作",
@@ -136,7 +136,7 @@ describe("dist", () => {
 
   it("keeps the entries other repos published, and drops one only on --remove", async () => {
     // 另一个仓库先发了 zeta
-    const other = mkdtempSync(join(tmpBase(), "cirra-dist-other-"));
+    const other = tmpDir("cirra-dist-other-");
     try {
       mkdirSync(join(other, "src"), { recursive: true });
       writeFileSync(join(other, "plugin.json"), JSON.stringify({ id: "zeta", name: "Z", version: "2.0.0", official: true, cirra: { api: "1.0" } }));
@@ -158,7 +158,7 @@ describe("dist", () => {
 
   it("works in a single-plugin repo and only touches its own entry", async () => {
     await run();
-    const single = mkdtempSync(join(tmpBase(), "cirra-dist-single-"));
+    const single = tmpDir("cirra-dist-single-");
     try {
       mkdirSync(join(single, "src"), { recursive: true });
       writeFileSync(join(single, "plugin.json"), JSON.stringify({ id: "solo", name: "独", version: "0.1.0", official: true, game: { stage: "window", window: "w" }, cirra: { api: "1.0" } }));

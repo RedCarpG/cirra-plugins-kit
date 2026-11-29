@@ -2,11 +2,11 @@
 // 从 cirra-plugins 的 scripts/scripts.test.ts 搬来（2026-11-20），加了单插件仓库和命令行。
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { inflateRawSync } from "node:zlib";
-import { tmpBase } from "./tmp.js";
+import { tmpDir } from "./tmp.js";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 // @ts-expect-error 脚本是 .mjs，没有类型
 import { buildAll, checkManifest, kitApiVersion } from "../lib/build.mjs";
@@ -61,7 +61,7 @@ function writeDemo(dir: string) {
 }
 
 beforeEach(() => {
-  root = mkdtempSync(join(tmpBase(), "cirra-kit-repo-"));
+  root = tmpDir("cirra-kit-repo-");
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
