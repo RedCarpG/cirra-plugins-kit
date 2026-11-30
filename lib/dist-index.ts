@@ -42,6 +42,8 @@ export interface DistPlugin {
   official: boolean;
   /** 小游戏（plugin.json 有 game）：true。主线游戏中心的「找新游戏」靠它认；不是小游戏的不写。 */
   game?: boolean;
+  /** 这个插件以前用过的 id（plugin.json 的 migrate.ids，接口 1.48）。装着旧 id 的，Cirra 当成同一个插件的更新；列表里不再有旧 id 那一项。 */
+  formerIds?: string[];
 }
 
 export interface DistIndex {
@@ -95,6 +97,9 @@ function checkPlugin(p: unknown, where: string, problems: string[]): void {
   if (typeof p.url !== "string" || !/^https:\/\/[^\s]+$/.test(p.url)) problems.push(`${where}.url 要是 https 地址`);
   if (typeof p.official !== "boolean") problems.push(`${where}.official 要是 true/false`);
   if (p.game !== undefined && typeof p.game !== "boolean") problems.push(`${where}.game 写了要是 true/false`);
+  if (p.formerIds !== undefined && (!isStringList(p.formerIds) || p.formerIds.some((x) => !ID.test(x) || x === p.id))) {
+    problems.push(`${where}.formerIds 写了要是别的插件 id`);
+  }
 }
 
 /** 查一份 index.json（已经 JSON.parse 过）。回问题列表，空的就是好的。不认识的字段不算问题。 */
@@ -115,6 +120,11 @@ export function checkDistIndex(index: unknown): string[] {
       if (seen.has(p.id)) problems.push(`${where}.id ${p.id} 重复了`);
       seen.add(p.id);
     }
+  });
+  // 旧 id 已经换成新 id 了，旧的那一项不能还在列表里
+  index.plugins.forEach((p, i) => {
+    if (!isObject(p) || !isStringList(p.formerIds)) return;
+    for (const old of p.formerIds) if (seen.has(old)) problems.push(`plugins[${i}].formerIds 的 ${old} 还在列表里`);
   });
   return problems;
 }

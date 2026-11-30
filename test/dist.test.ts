@@ -173,6 +173,29 @@ describe("dist", () => {
     }
   });
 
+  it("a plugin that changed its id lists the old one as formerIds and replaces the old entry", async () => {
+    // 另一个仓库发过旧 id 的 oldname，后来这个插件搬进来、改成 alpha
+    const other = tmpDir("cirra-dist-old-");
+    try {
+      mkdirSync(join(other, "src"), { recursive: true });
+      writeFileSync(join(other, "plugin.json"), JSON.stringify({ id: "oldname", name: "旧", version: "1.0.0", official: true, cirra: { api: "1.0" } }));
+      writeFileSync(join(other, "src", "index.ts"), "export default { activate() {} };\n");
+      await distAll({ root: other, out, now: NOW });
+    } finally {
+      rmSync(other, { recursive: true, force: true });
+    }
+    const pj = JSON.parse(readFileSync(join(root, "plugins", "alpha", "plugin.json"), "utf8"));
+    writeFileSync(join(root, "plugins", "alpha", "plugin.json"), JSON.stringify({ ...pj, migrate: { ids: ["oldname", "oldname", "alpha", "Bad Id"] } }));
+    const { index, removed } = await run({ only: ["alpha"] });
+    expect(index.plugins.map((p: { id: string }) => p.id)).toEqual(["alpha"]);
+    expect(index.plugins[0].formerIds).toEqual(["oldname"]);
+    expect(removed).toEqual(["oldname"]);
+    expect(checkDistIndex(index)).toEqual([]);
+    // 旧 id 还是这个仓库里的另一个插件：不发
+    writeFileSync(join(root, "plugins", "beta", "plugin.json"), JSON.stringify({ ...pj, id: "beta", migrate: { ids: ["alpha"] } }));
+    await expect(run({ only: ["beta"] })).rejects.toThrow(/beta：migrate\.ids 的 alpha 还是这个仓库里的另一个插件/);
+  });
+
   it("parses the command line", () => {
     expect(parseDistArgs(["--out", "x", "--only", "a,b", "--only", "c", "--remove", "z", "--repo", "o/r"])).toEqual({ out: "x", only: ["a", "b", "c"], remove: ["z"], repo: "o/r" });
     expect(() => parseDistArgs(["--out"])).toThrow(/后面要跟一个值/);
@@ -195,6 +218,7 @@ describe("dist-index", () => {
   it("accepts a good index and ignores unknown fields", () => {
     expect(checkDistIndex(good)).toEqual([]);
     expect(checkDistIndex({ ...good, plugins: [{ ...good.plugins[0], game: true }] })).toEqual([]);
+    expect(checkDistIndex({ ...good, plugins: [{ ...good.plugins[0], formerIds: ["a0"] }] })).toEqual([]);
   });
   it("lists every problem", () => {
     const bad = { ...good, plugins: [{ ...good.plugins[0], sha256: "ABC", url: "http://x", accounts: [{}], game: "yes" }, good.plugins[0]] };
@@ -206,6 +230,9 @@ describe("dist-index", () => {
       "plugins[0].game 写了要是 true/false",
       "plugins[1].id a1 重复了",
     ]);
+    expect(checkDistIndex({ ...good, plugins: [{ ...good.plugins[0], formerIds: ["X"] }] })).toEqual(["plugins[0].formerIds 写了要是别的插件 id"]);
+    const renamed = { ...good.plugins[0], id: "b1", formerIds: ["a1"] };
+    expect(checkDistIndex({ ...good, plugins: [good.plugins[0], renamed] })).toEqual(["plugins[1].formerIds 的 a1 还在列表里"]);
     expect(checkDistIndex({ ...good, format: 2 })).toEqual(["format 是 2，这里只认 1"]);
     expect(() => parseDistIndex(JSON.stringify({ ...good, plugins: {} }))).toThrow(/plugins 要是数组/);
   });
