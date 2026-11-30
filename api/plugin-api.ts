@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api.ts，提交 57cc95b253960a19cd7c77133b5f75e2a9e1e6fa。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api.ts，提交 cd1a164eb097d95be1bb957a4caef002f272de10。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // Cirra 插件接口（docs/plugins.md）：插件的 plugin.json 长什么样、activate(cirra) 拿到的 cirra 能做什么。
 // 插件仓库从这里复制一份（scripts/sync-api.mjs），所以这个文件只引 shared 里的类型，不碰 Node。
@@ -24,8 +24,10 @@
 // 1.32：pet.react 的 moment 多了一局下完的五个（cheer、pout、relieved、stunned、applaud），docs/plugins.md §9.37。1.32 在 1.34 之后才合进来（云端 DEV-cloud 做的）。
 // 1.33：插件网页跟主题（plugin.json 的 theme、页面里的 cirra.theme、--cirra-* 变量、data-cirra-style），plugin-api-theme.ts，docs/plugins.md §9.38。
 // 1.34：设置网页块（plugin.json 的 settings.page、保留窗口名 "settings"），plugin-api-theme.ts，docs/plugins.md §9.39。
-// 1.48：插件改了 id 不丢数据（plugin.json 的 migrate.ids：以前用过的 id，旧 id 名下的数据一次搬到新 id 下），docs/plugins.md §9.53。
 // 1.47：天象 cirra.sky（月相、日出日落、往后的天象事件，本机算，plugin-api-sky.ts），docs/plugins.md §9.52。
+// 1.48：设置那一栏的按钮可以写 window（开的是自己哪个小窗）：小窗开着时菜单、轮盘里这一项亮着，再点一下关掉（settings-schema.ts 的 CLOSE_WINDOW_ACTION），docs/plugins.md §9.53。
+// 1.49：设置那一栏的模块、段、项、按钮可以写 effect（改了以后她说哪一类话，settings-schema.ts 的 SettingEffect）；不认识的当没写，{ say } 只认「设置变了」登记过的种类（plugins/effect-check.ts），docs/plugins.md §9.54。
+// 1.50：插件改了 id 不丢数据（plugin.json 的 migrate.ids：以前用过的 id，旧 id 名下的数据一次搬到新 id 下），docs/plugins.md §9.55。
 // 1.45：拖来的链接交给插件读（plugin.json 的 contributes.linkReaders、cirra.links.onRead，plugin-api-links.ts），docs/plugins.md §9.50。
 // 1.44：长音频转文字 cirra.voice.transcribe、transcriber、installTranscriber（PluginAudio 和 voice 挪进 plugin-api-voice.ts），docs/plugins.md §9.49。
 // 1.40：她的形象 cirra.character（现在的人物是谁、主色；网页里另有头像、像素图，plugin-api-character.ts，docs/plugins.md §9.45）。1.41：小窗页面的 cirra.maximize / maximized / onMaximize / minimize（plugin-api-window.ts，§9.46）。1.42：设置那一栏的按钮做完交回 { result: "ok", note }，她说「好了」、说明写在气泡下面（§9.47）。1.43：通知下面的链接可以写 window：点了开这个插件自己的小窗（§9.48）。
@@ -55,7 +57,7 @@ export type PluginClipSender = { plugin: string; name: string; label?: string };
 /** 她说出来、显示出来的一条通知（接口 1.19 的 onRelay，§9.24）。level：念了还是只显示；at：说出来的时刻；link 只给网址的；away：主人像不像不在电脑前（空闲 ≥ 5 分钟算不在：true 不在、false 在、null 不知道，桌宠窗口还没报过或读不出空闲）。 */
 export type PluginRelayNotice = { source: { id: string; label: string }; text: string; detail?: string; link?: { label: string; url: string }; emotion: string; level: "speak" | "show"; at: number; away: boolean | null };
 
-export const PLUGIN_API = "1.48"; // 主线现在的接口版本（1.48：改 id 的 migrate.ids；1.47：天象 cirra.sky；1.46：小窗大小上限放到 2560 × 1600；1.45：拖来的链接交给插件读 links.onRead、contributes.linkReaders；1.44：长音频转文字 voice.transcribe；1.43：通知的链接能开插件自己的小窗 link.window；1.42：按钮做完交回一句说明 note；1.41：小窗页面的最大化、最小化；1.40：她的形象 cirra.character；1.39：游戏中心底部 game.dock、games.showCenter；1.38：凭证 cirra.tokens、accepts；1.37：事迹 cirra.deeds；1.36：图标、封面 icon、game.cover；1.35：桌面读数的窗口带 topmost、游戏中心 app "games"；1.34：设置网页块 settings.page；1.33：插件网页跟主题 theme、cirra.theme；1.32：pet.react 的一局下完五个时刻，在 1.34 之后才合进来；1.31：现在的天气 cirra.weather；1.30：桌面读数带桌宠自己的设置窗口、对话记录；1.22：设置描述的 setup、steps、表的 empty、searchRows；1.23：桌面层、桌面读数；1.24：pet.react 的 line、小游戏按 tags 找；1.25：小游戏让她用模型说话，plugin-games.ts；1.26：本机素材；1.27：小游戏开局的 tag、认围棋坐标和象棋记谱；1.28：chatWords 上限 64；1.29：背景音乐 cirra.music）
+export const PLUGIN_API = "1.50"; // 主线现在的接口版本（1.50：改 id 的 migrate.ids；1.49：设置描述的 effect，改了以后她说哪一类话；1.48：按钮的 window，小窗开着时菜单里亮、再点关掉；1.47：天象 cirra.sky；1.46：小窗大小上限放到 2560 × 1600；1.45：拖来的链接交给插件读 links.onRead、contributes.linkReaders；1.44：长音频转文字 voice.transcribe；1.43：通知的链接能开插件自己的小窗 link.window；1.42：按钮做完交回一句说明 note；1.41：小窗页面的最大化、最小化；1.40：她的形象 cirra.character；1.39：游戏中心底部 game.dock、games.showCenter；1.38：凭证 cirra.tokens、accepts；1.37：事迹 cirra.deeds；1.36：图标、封面 icon、game.cover；1.35：桌面读数的窗口带 topmost、游戏中心 app "games"；1.34：设置网页块 settings.page；1.33：插件网页跟主题 theme、cirra.theme；1.32：pet.react 的一局下完五个时刻，在 1.34 之后才合进来；1.31：现在的天气 cirra.weather；1.30：桌面读数带桌宠自己的设置窗口、对话记录；1.22：设置描述的 setup、steps、表的 empty、searchRows；1.23：桌面层、桌面读数；1.24：pet.react 的 line、小游戏按 tags 找；1.25：小游戏让她用模型说话，plugin-games.ts；1.26：本机素材；1.27：小游戏开局的 tag、认围棋坐标和象棋记谱；1.28：chatWords 上限 64；1.29：背景音乐 cirra.music）
 /** 插件 id：小写字母开头，小写字母、数字、短横线。也是数据文件夹、凭据名字的前缀。 */
 export const PLUGIN_ID = /^[a-z][a-z0-9-]{1,39}$/;
 

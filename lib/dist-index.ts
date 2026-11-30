@@ -42,7 +42,7 @@ export interface DistPlugin {
   official: boolean;
   /** 小游戏（plugin.json 有 game）：true。主线游戏中心的「找新游戏」靠它认；不是小游戏的不写。 */
   game?: boolean;
-  /** 这个插件以前用过的 id（plugin.json 的 migrate.ids，接口 1.48）。装着旧 id 的，Cirra 当成同一个插件的更新；列表里不再有旧 id 那一项。 */
+  /** 这个插件以前用过的 id（plugin.json 的 migrate.ids，接口 1.50）。装着旧 id 的，Cirra 当成同一个插件的更新；列表里不再有旧 id 那一项。 */
   formerIds?: string[];
 }
 

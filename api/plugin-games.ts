@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-games.ts，提交 57cc95b253960a19cd7c77133b5f75e2a9e1e6fa。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-games.ts，提交 cd1a164eb097d95be1bb957a4caef002f272de10。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // Cirra 插件接口里小游戏的那几样（接口 1.20、1.21、1.25、1.26、1.27、1.28、1.39，docs/minigames-interface.md）。plugin-api.ts 全部再导出；
 // 插件仓库的 sync-api 把这个文件和 plugin-api.ts 一起复制。只放类型和常量，不碰 Node。
@@ -116,7 +116,10 @@ export type PluginTalkResult =
 export interface PluginTalkHandle {
   readonly id: string;
   readonly done: Promise<PluginTalkResult>;
-  /** 不要了：没开始就不叫，说到一半就停。 */
+  /**
+   * 不要了：没开始就不叫，说到一半就停。已经说完的：桌面上还没冒出来的气泡撤回；`windowOnly` 的那句还排着念或正在念，
+   * 语音停掉（只停这一句，字由插件留在小窗里）。
+   */
   cancel(): void;
 }
 

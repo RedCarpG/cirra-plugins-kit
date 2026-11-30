@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-schema.ts，提交 57cc95b253960a19cd7c77133b5f75e2a9e1e6fa。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-schema.ts，提交 cd1a164eb097d95be1bb957a4caef002f272de10。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // 设置描述：所有模块共用的格式（docs/extensions.md §3）。v0.13 的通知模组是第一个用它的 Cirra 模块；
 // v0.14 的托盘、设置窗口都只认这个格式。前端用 `import type` 引用。
@@ -34,7 +34,8 @@ export interface SettingOption {
  * - `remove`：删掉、清空、取消一样东西，说是哪一个（「「开会」取消了」「对话记录清空了」）
  * - `{ say }`：用这一项自己的台词种类（开关是 `<say>-on`、`<say>-off`，别的就是 `<say>`），比如免打扰
  * 没写的：开关、单选算 state；滑杆、填字、数字、颜色、状态、图算 visible；按钮、表格里的按钮算 act。
- * 插件也能写；不认识这个字段的老 Cirra 照旧从 type 推（插件接口暂未开放，等用户决定）。
+ * 插件也能写（接口 1.49，docs/plugins.md §9.54）：不认识的值当没写；`{ say }` 只认「设置变了」台词库里登记过的种类
+ * （sidecar/src/plugins/effect-check.ts），没登记的退回按类型推。不认识这个字段的老 Cirra 照旧从 type 推。以后对外。
  */
 export type SettingEffect = "visible" | "self" | "state" | "act" | "remove" | { say: string };
 
@@ -172,7 +173,12 @@ export type SettingItem =
   /** 一个按钮（比如声音模块的「让出显卡」）；`action` 是交回模块的动作名。 */
   /** `url`：打开网页的按钮（比如声音工作室），点了用浏览器打开这个 http(s) 地址，不交回模块。 */
   /** `button`：设置窗口里右边按钮上写什么（「重启」「恢复」），左边照写 label；不写就从 label 开头的动词拆（docs/settings-scan.md §2）。 */
-  | (ItemBase & { type: "action"; action: string; inputs?: ActionInput[]; confirm?: string; url?: string; primary?: boolean; pickFile?: PickFile; button?: string })
+  /**
+   * `window`（插件接口 1.48，docs/window-open-state.md）：这个按钮开的是插件自己 plugin.json 里的哪个小窗。写了的，那个小窗开着时
+   * 菜单、轮盘里这一项画成开着（勾、实心），再点一下关掉小窗（交回的动作是 CLOSE_WINDOW_ACTION，主线自己关，不交给插件）。
+   * 不写照旧是普通按钮。以后对外。
+   */
+  | (ItemBase & { type: "action"; action: string; inputs?: ActionInput[]; confirm?: string; url?: string; primary?: boolean; pickFile?: PickFile; button?: string; window?: string })
   /** 只读的一行状态（比如显卡占用、连上没有）。值是要显示的文字。`busy`：正在做（量占用空间），文字前面转个圈。 */
   | (ItemBase & { type: "status"; busy?: boolean })
   /** 一张图（比如插件 wechat 扫码绑定的二维码）。值是 data:image/… 的网址，别的不画。托盘不管。 */
@@ -283,6 +289,12 @@ export function isVisible(item: SettingItem, values: SettingValues): boolean {
 
 /** 托盘里画得出来、能钉进快捷的：开关、单选、不用填东西的按钮（设置窗口的星标、sidecar 给托盘的插件项都照这个）。 */
 export const isPinnable = (item: SettingItem) => item.type === "toggle" || item.type === "select" || (item.type === "action" && !item.inputs?.length);
+
+/**
+ * 写了 `window` 的按钮、那个小窗开着时，菜单里这一项交回的动作（docs/window-open-state.md）：sidecar 收到就关掉那个小窗，不交给插件。
+ * 发进菜单的值里 `values[项 id]` 是这个小窗开没开（true / false）。不带冒号：带冒号的动作是表格里的一行（trayClick）。
+ */
+export const CLOSE_WINDOW_ACTION = "~close-window";
 
 /** 表格的一行显示成什么（老写法是一段文字）。 */
 export const rowLabel = (row: string | ListRow) => (typeof row === "string" ? row : row.label);

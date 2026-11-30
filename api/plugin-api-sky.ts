@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-sky.ts，提交 57cc95b253960a19cd7c77133b5f75e2a9e1e6fa。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-sky.ts，提交 cd1a164eb097d95be1bb957a4caef002f272de10。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // 天象（接口 1.47 的 cirra.sky，docs/plugins.md §9.52）：给一个时间和地点，主线在本机算月相、日出日落、往后若干天的天象事件。
 // 不联网、不要 key、不用权限；给的是数据，不是「她要说的话」。以后对外。
