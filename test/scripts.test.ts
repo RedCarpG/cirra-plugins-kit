@@ -15,7 +15,7 @@ import { layoutOf, pluginsOf } from "../lib/layout.mjs";
 // @ts-expect-error 脚本是 .mjs，没有类型
 import { packAll } from "../lib/pack.mjs";
 // @ts-expect-error 脚本是 .mjs，没有类型
-import { bodyOf, check, FILES, sync } from "../lib/sync-api.mjs";
+import { bodyOf, check, FILES, findDeskpet, sync } from "../lib/sync-api.mjs";
 
 const KIT = fileURLToPath(new URL("..", import.meta.url));
 const CLI = join(KIT, "bin", "cirra-kit.mjs");
@@ -181,6 +181,35 @@ describe("sync-api", () => {
     for (const name of FILES as string[]) writeFileSync(join(shared, name), name === "plugin-api.ts" ? 'export const PLUGIN_API = "1.47";\nimport type { X } from "./plugin-api-new.js";\n' : "// x\n");
     expect(() => sync(root, fake)).toThrow(/plugin-api-new\.ts/);
     expect(check(root, fake)).toContain("plugin-api-new.ts");
+  });
+
+  it("finds cirra-deskpet next to the repo or one folder up, and says so when it is nowhere", () => {
+    const deskpet = (dir: string) => {
+      mkdirSync(join(dir, "sidecar", "src", "shared"), { recursive: true });
+      writeFileSync(join(dir, "sidecar", "src", "shared", "plugin-api.ts"), 'export const PLUGIN_API = "1.50";\n');
+      return dir;
+    };
+    const kit = join(root, "work", "plugins", "kit");
+    mkdirSync(kit, { recursive: true });
+    expect(() => findDeskpet(kit)).toThrow(/找不到 cirra-deskpet（试过/);
+    const up = deskpet(join(root, "work", "cirra-deskpet"));
+    expect(findDeskpet(kit)).toBe(up);
+    const beside = deskpet(join(root, "work", "plugins", "cirra-deskpet"));
+    expect(findDeskpet(kit)).toBe(beside);
+    // 明说的不对就报错，不退回去猜旁边的
+    expect(() => findDeskpet(kit, { from: join(root, "nowhere") })).toThrow(/--from 指的/);
+    expect(() => findDeskpet(kit, { env: join(root, "nowhere") })).toThrow(/CIRRA_DESKPET/);
+    expect(findDeskpet(kit, { from: up, env: join(root, "nowhere") })).toBe(up);
+  });
+
+  it("check-api fails with 'not found', not 'different', when there is no cirra-deskpet", () => {
+    const kit = join(root, "alone", "kit");
+    mkdirSync(kit, { recursive: true });
+    const env = { ...process.env, CIRRA_DESKPET: "" };
+    const r = spawnSync(process.execPath, [CLI, "check-api"], { cwd: kit, env, encoding: "utf8" });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/找不到 cirra-deskpet/);
+    expect(r.stderr).not.toMatch(/不一样/);
   });
 
   it("api/SOURCE.json matches the copies", () => {

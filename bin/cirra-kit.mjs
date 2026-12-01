@@ -86,9 +86,10 @@ async function main() {
     }
     case "sync-api":
     case "check-api": {
-      const { check, sync } = await import("../lib/sync-api.mjs");
+      const { check, findDeskpet, sync } = await import("../lib/sync-api.mjs");
       const at = args.indexOf("--from");
-      const from = resolve(at >= 0 ? args[at + 1] : process.env.CIRRA_DESKPET || join(root, "..", "cirra-deskpet"));
+      if (at >= 0 && !args[at + 1]) throw new Error("--from 后面要写 cirra-deskpet 的目录");
+      const from = findDeskpet(root, { from: at >= 0 ? args[at + 1] : undefined, env: process.env.CIRRA_DESKPET });
       if (cmd === "check-api") {
         const bad = check(KIT, from);
         if (bad.length) throw new Error(`工具包 api/ 里这几个和 ${from} 的不一样：${bad.join("、")}。接口只在主线改，改完在 cirra-plugins-kit 里 npm run sync-api、发新版本。`);

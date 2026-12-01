@@ -176,7 +176,7 @@ npx cirra-kit playcheck --out playcheck -- test/screens/shoot.mjs
 
 ### 接口从哪来（维护者）
 
-`api/` 是 Cirra 源码 `sidecar/src/shared/` 里插件接口的副本，只在 Cirra 那边改。接口升了：在这个仓库 `npm run sync-api -- --from <Cirra 源码目录>`（默认是旁边的 `../cirra-deskpet`），`npm test`，提交、升版本、打标签。CI 拿 `api/SOURCE.json` 里的提交核对副本，要设 `CIRRA_DESKPET_TOKEN`；没设（比如别人的 fork）就跳过这一步。
+`api/` 是 Cirra 源码 `sidecar/src/shared/` 里插件接口的副本，只在 Cirra 那边改。接口升了：在这个仓库 `npm run sync-api -- --from <Cirra 源码目录>`（不写就用环境变量 `CIRRA_DESKPET`，再不然找旁边的 `../cirra-deskpet`、上一层的 `../../cirra-deskpet`；都找不到会直说找不到），`npm test`，提交、升版本、打标签。CI 拿 `api/SOURCE.json` 里的提交核对副本，要设 `CIRRA_DESKPET_TOKEN`；没设（比如别人的 fork）就跳过这一步。
 
 ## 什么该进来
 
