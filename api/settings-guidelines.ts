@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-guidelines.ts，提交 7297f9cfc927ff439f9ccff2b88f87cfdc465e60。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-guidelines.ts，提交 999ed8e8d3254a07f0cb5c71b24a7a2f8de3b05d。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // 设置页规范的自动检查（docs/settings-guidelines.md）：输入一份设置描述，输出不合规矩的地方。纯 TS，不碰 Node，
 // 插件仓库以后通过 kit 复用同一份。主线的卡口在 scripts/settings-guidelines.e2e.test.ts。

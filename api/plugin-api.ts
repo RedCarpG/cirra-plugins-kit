@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api.ts，提交 7297f9cfc927ff439f9ccff2b88f87cfdc465e60。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api.ts，提交 999ed8e8d3254a07f0cb5c71b24a7a2f8de3b05d。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // Cirra 插件接口（docs/plugins.md）：插件的 plugin.json 长什么样、activate(cirra) 拿到的 cirra 能做什么。
 // 插件仓库从这里复制一份（scripts/sync-api.mjs），所以这个文件只引 shared 里的类型，不碰 Node。
@@ -46,7 +46,7 @@ export * from "./plugin-api-theme.js"; // 插件网页跟主题（接口 1.33）
 export * from "./plugin-api-chat.js"; // 聊天接口的那几样（接口 1.11）单独一个文件（2026-11-15 拆的），插件仓库 sync-api 一起复制
 import type { PluginDeedsHost, PluginDeedsPermission } from "./plugin-api-deeds.js"; export * from "./plugin-api-deeds.js"; // 事迹（接口 1.37），插件仓库 sync-api 一起复制
 import type { PluginTokensHost, PluginTokensManifest, PluginTokensPermission } from "./plugin-api-tokens.js"; export * from "./plugin-api-tokens.js"; // 凭证（接口 1.38），插件仓库 sync-api 一起复制
-import type { PluginCharacterHost } from "./plugin-api-character.js"; export * from "./plugin-api-character.js"; export * from "./plugin-api-window.js"; // 她的形象（1.40）、小窗按钮（1.41），插件仓库 sync-api 一起复制
+import type { PluginCharacterHost } from "./plugin-api-character.js"; export * from "./plugin-api-character.js"; export * from "./plugin-api-window.js"; import type { PluginWindowStacking } from "./plugin-api-window.js"; // 她的形象（1.40）、小窗按钮（1.41）、小窗叠放（alwaysOnTop），插件仓库 sync-api 一起复制
 import type { PluginVoiceHost } from "./plugin-api-voice.js"; export * from "./plugin-api-voice.js"; // 她的声音：合成（1.9）、长音频转文字（1.44），插件仓库 sync-api 一起复制
 import type { PluginLinksHost } from "./plugin-api-links.js"; export * from "./plugin-api-links.js"; // 拖来的链接交给插件读（1.45），插件仓库 sync-api 一起复制
 import type { PluginSkyHost } from "./plugin-api-sky.js"; export * from "./plugin-api-sky.js"; // 天象（1.47），插件仓库 sync-api 一起复制
@@ -153,7 +153,7 @@ export const PLUGIN_ROUTE = /^[a-z0-9][a-z0-9-]*(?:\/[a-z0-9][a-z0-9-]*){0,3}$/;
  * 插件的一个小窗（接口 1.4，docs/plugin-windows.md）：页面是插件文件夹 web/ 里的一个 html，Cirra 开一个透明、无边框、
  * 置顶的小窗装它。页面里没有网、没有 Tauri 命令，只能经 Cirra 主线给的 window.js 和插件的 sidecar 那一半说话。
  */
-export interface PluginWindowSpec extends PluginWindowLayer {
+export interface PluginWindowSpec extends PluginWindowLayer, PluginWindowStacking {
   /** 小写字母、数字、短横线；一个插件最多两个。 */
   id: string;
   title: string;

@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-window.ts，提交 7297f9cfc927ff439f9ccff2b88f87cfdc465e60。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-window.ts，提交 999ed8e8d3254a07f0cb5c71b24a7a2f8de3b05d。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // 插件小窗页面里的窗口按钮（接口 1.41，docs/plugin-windows.md §7 W2、W3，docs/plugins.md §9.46）：window.js 给，插件后台没有。
 // 纯类型和常量，插件仓库 sync-api 一起复制。以后对外。
@@ -11,6 +11,15 @@ export const PLUGIN_WINDOW_MIN_WIDTH = 120;
 export const PLUGIN_WINDOW_MAX_WIDTH = 2560;
 export const PLUGIN_WINDOW_MIN_HEIGHT = 60;
 export const PLUGIN_WINDOW_MAX_HEIGHT = 1600;
+
+/** plugin.json 小窗的叠放（docs/plugin-windows.md §7 W4，docs/plugins.md §9.NEXT）。可选字段，不升接口号：老 Cirra 不认，照旧置顶。以后对外。 */
+export interface PluginWindowStacking {
+  /**
+   * 写 `false`：这个小窗是普通窗口：不置顶（切到别的程序会被盖住）、一直在任务栏里（名字是小窗的 `title`，图标是插件的 `icon`），
+   * 适合铺满屏幕的大窗口（棋盘、编辑器）。不写或写 `true` 是默认的置顶小窗、不进任务栏。桌面层（`layer: "overlay"`）不认。
+   */
+  alwaysOnTop?: boolean;
+}
 
 /**
  * 页面里 cirra 多的这几样。老 Cirra 没有：用前看 `typeof cirra.maximize === "function"`（minimize 同理），没有就别显示按钮。

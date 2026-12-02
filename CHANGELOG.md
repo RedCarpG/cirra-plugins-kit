@@ -2,6 +2,7 @@
 
 | 版本 | 日期 | 改了什么 |
 | --- | --- | --- |
+| 0.13.0 | 2026-12-02 | 接口还是 1.50，`api/` 跟到 cirra-deskpet `999ed8e`：`plugin-api-window.ts` 加 `PluginWindowStacking { alwaysOnTop?: boolean }`，`PluginWindowSpec` 继承它。`plugin.json` 的小窗写 `"alwaysOnTop": false` 就是普通窗口：不置顶、进任务栏（名字用小窗的 `title`，图标用插件的 `icon`），适合铺满屏幕的大窗口；老 Cirra 不认这个字段，照旧置顶。插件仓库不用改代码，想用就升到这个版本、在窗口里写上这个字段 |
 | 0.12.0 | 2026-12-02 | 接口还是 1.50，`api/` 跟到 cirra-deskpet `7297f9c`：设置页规范多了第 6 条「按你要做什么分组」，`checkSettingsSchema` 多两条检查 `open-sections`（一页摊开的段最多 3 个）、`status-place`（状态项只放第一段和合着的段；段里有项标了要处理的不算），选项多了 `maxOpen`、`skipGrouping`、`rules`，新导出 `checkPage`。插件仓库不用改代码；在自己的测试里用这个检查的，可能会多报几处，照主线 `docs/settings-guidelines.md` §2 改 |
 | 0.11.0 | 2026-12-02 | 接口还是 1.50，`api/` 跟到 cirra-deskpet `9668fd4`：多 `settings-guidelines.ts` 和它用的 `action-label.ts`（设置窗口拆按钮名的那个函数），Cirra 设置页规范（主线 `docs/settings-guidelines.md`）的自动检查 `checkSettingsSchema(schema, { windowItems, skipVerb })`，纯函数，输入一份设置描述、输出不合规矩的地方（一页一个主操作、有小窗的「打开…」放最前、连着超过 6 项要分组、按钮动词开头）。`sync-api`、`check-api` 的名单加了这两个。插件仓库不用改；想在自己的测试里查设置栏：`import { checkSettingsSchema } from "cirra-plugins-kit/api/settings-guidelines"`；没写 `button` 的按钮照设置窗口真的拆法查，拆不出动词（按钮上会写「打开」）就报 |
 | 0.10.1 | 2026-12-01 | `cirra-kit check-api`、`sync-api`：不写 `--from` 时除了旁边的 `../cirra-deskpet`，也找上一层的 `../../cirra-deskpet`；`--from`、`CIRRA_DESKPET` 指的目录不对，或哪儿都找不到，直接说找不到（以前 `check-api` 会把每个接口文件都报成「不一样」）。插件仓库不用改代码 |
