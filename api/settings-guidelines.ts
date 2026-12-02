@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-guidelines.ts，提交 9668fd4a3d85f1f91b7fffa5bfa3b632e17c6a82。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-guidelines.ts，提交 7297f9cfc927ff439f9ccff2b88f87cfdc465e60。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // 设置页规范的自动检查（docs/settings-guidelines.md）：输入一份设置描述，输出不合规矩的地方。纯 TS，不碰 Node，
 // 插件仓库以后通过 kit 复用同一份。主线的卡口在 scripts/settings-guidelines.e2e.test.ts。
@@ -6,7 +6,7 @@
 import { DEFAULT_BUTTON, splitActionLabel } from "./action-label.js";
 import type { ActionDef, SettingItem, SettingSection, SettingsSchema } from "./settings-schema.js";
 
-export type GuidelineRule = "one-primary" | "open-first" | "long-run" | "button-verb";
+export type GuidelineRule = "one-primary" | "open-first" | "long-run" | "button-verb" | "open-sections" | "status-place";
 
 export interface GuidelineIssue {
   rule: GuidelineRule;
@@ -20,6 +20,9 @@ export interface GuidelineIssue {
 
 /** 一段连续的项里没有小标题，最多几项（和页顶目录的 TOC_MIN 同一个数：再多就该分组了）。 */
 export const MAX_RUN = 6;
+
+/** 一页上摊开（不合着）的段最多几个（规则 6：除了「它替你做什么」，接线、排障、高级都合起来）。 */
+export const MAX_OPEN = 3;
 
 /** 按钮文字的头一个字：动词（「打开…」「同步」「试一下」）。新动词在这里加，别在检查里放过名词。 */
 export const BUTTON_VERBS: readonly string[] = [
@@ -42,17 +45,30 @@ export interface GuidelineOptions {
   skipVerb?: ReadonlySet<string>;
   /** 页上有小窗时，那个「打开」按钮的项 id（插件在 plugin.json 里声明了窗口、但项里没写 `window` 时由调用方告诉）。 */
   windowItems?: readonly string[];
+  /** 一页摊开的段最多几个（默认 MAX_OPEN）。 */
+  maxOpen?: number;
+  /** 不查「摊开的段太多」「状态放错段」的页（页 id）。破例要在名单旁边写为什么。 */
+  skipGrouping?: ReadonlySet<string>;
+  /** 只查这几条（主线的卡口：一个模块一页查规则 1–4，按设置窗口真的分页查规则 6）。不给就全查。 */
+  rules?: readonly GuidelineRule[];
 }
 
-interface Page {
+/** 一页：几段，和哪几段是合着的（不给就看段自己的 `fold`；主线的页由设置窗口的分类表决定合不合，调用方算好了给）。 */
+export interface GuidelinePage {
   id: string;
   sections: SettingSection[];
+  folded?: (section: SettingSection) => boolean;
+  /**
+   * 哪几段是一块的开头，状态能放（不给就只有第一段）。主线一页由几块拼成（分类表的一个 part 一块：「待办和小结」是待办、
+   * 小结两个模块），每块的第一段算它那块的页首。
+   */
+  heads?: (section: SettingSection) => boolean;
 }
 
 /** 一份描述里的页：模块自己一页，写了 `page` 的段单拉出来一页。 */
-export function pagesOf(schema: SettingsSchema): Page[] {
+export function pagesOf(schema: SettingsSchema): GuidelinePage[] {
   const main: SettingSection[] = [];
-  const pages: Page[] = [];
+  const pages: GuidelinePage[] = [];
   for (const section of schema.sections) {
     if (section.page) pages.push({ id: `${schema.module}/${section.id}`, sections: [section] });
     else main.push(section);
@@ -72,10 +88,20 @@ function actionsOf(item: SettingItem): ActionDef[] {
 }
 
 export function checkSettingsSchema(schema: SettingsSchema, options: GuidelineOptions = {}): GuidelineIssue[] {
+  return pagesOf(schema).flatMap((page) => checkPage(page, options));
+}
+
+/** 状态项里只是指路的（写了 `link`，「在「提醒 ▸ 提醒方式」里」）不算现状，放哪段都行。 */
+const isStateLine = (item: SettingItem) => item.type === "status" && !item.link;
+
+/** 查一页（主线的卡口按设置窗口真的分页查，插件的一份描述用 checkSettingsSchema）。 */
+export function checkPage(page: GuidelinePage, options: GuidelineOptions = {}): GuidelineIssue[] {
   const maxRun = options.maxRun ?? MAX_RUN;
+  const maxOpen = options.maxOpen ?? MAX_OPEN;
   const verbs = options.verbs ?? BUTTON_VERBS;
+  const isFolded = page.folded ?? ((s: SettingSection) => s.fold === true);
   const issues: GuidelineIssue[] = [];
-  for (const page of pagesOf(schema)) {
+  {
     const items = page.sections.flatMap((s) => s.items);
     const buttons = items.filter((i): i is Extract<SettingItem, { type: "action" }> => i.type === "action");
     const verbIssue = (id: string, text: string) => {
@@ -99,7 +125,7 @@ export function checkSettingsSchema(schema: SettingsSchema, options: GuidelineOp
 
     // 3. 连续的项太多没有小标题（段标题算头一个，`heading`、换了一步 `inStep` 算新的一组；写了 `group` 的收进能展开的卡片，不算）
     for (const section of page.sections) {
-      if (section.fold) continue; // 合着的卡片点开才看，不算摊在页上的
+      if (isFolded(section)) continue; // 合着的卡片点开才看，不算摊在页上的
       let run = 0;
       let start = "";
       let lastStep: string | undefined;
@@ -135,6 +161,21 @@ export function checkSettingsSchema(schema: SettingsSchema, options: GuidelineOp
         issues.push({ rule: "button-verb", page: page.id, item: b.id, message: `「${b.label}」设置窗口拆不出动词，按钮上会写成「${shown}」：写明 button（如 button: "同步"，label 写这一项是什么），或把动词加进 shared/action-label.ts 的 VERBS` });
     }
     for (const item of items) for (const a of actionsOf(item)) verbIssue(a.id, a.label);
+
+    // 6. 按你要做什么分组（规则 6）：摊开的段最多 MAX_OPEN 个；现状（status）只放第一段和合着的段
+    if (!options.skipGrouping?.has(page.id)) {
+      // 出了问题才展开的段（规则 6 ④：连不上时不合、段里的状态标 attention）：本来就该摊开、该带状态，两条都不算它
+      const raised = (s: SettingSection) => s.items.some((i) => "attention" in i && i.attention === true);
+      const open = page.sections.filter((s) => s.items.length && !isFolded(s) && !raised(s));
+      if (open.length > maxOpen)
+        issues.push({ rule: "open-sections", page: page.id, message: `一页摊开了 ${open.length} 段（${open.map((s) => s.title).join("、")}）：最多 ${maxOpen} 段，接线、排障、高级这些合起来（fold）` });
+      const first = page.sections.find((s) => s.items.length);
+      for (const section of page.sections) {
+        if (section === first || page.heads?.(section) || isFolded(section) || raised(section)) continue;
+        for (const item of section.items.filter(isStateLine))
+          issues.push({ rule: "status-place", page: page.id, item: item.id, message: `状态「${item.label}」在「${section.title}」里：现状并成一句放页首（第一段），接线、排障的状态放进合着的段` });
+      }
+    }
   }
-  return issues;
+  return options.rules ? issues.filter((i) => options.rules!.includes(i.rule)) : issues;
 }
