@@ -14,6 +14,7 @@
 | 共用的 tsconfig | `tsconfig.base.json` | `"extends": "cirra-plugins-kit/tsconfig.json"` |
 | 共用的 vitest 配置 | `config/vitest.mjs`、`config/vitest-balance.mjs` | `export { default } from "cirra-plugins-kit/vitest"` |
 | 查有没有不该公开的 | `lib/scan.mjs` | `cirra-kit scan [--links]`，见「公开前查一遍」 |
+| 设置页规范的检查 | `api/settings-guidelines.ts`（从主线复制） | `import { checkSettingsSchema } from "cirra-plugins-kit/api/settings-guidelines"`，在测试里交给它插件那一栏的设置描述；规矩在 Cirra 主线的 `docs/settings-guidelines.md` |
 | 两项检查 | `lib/checks.ts` | `pictureProblems`（图标、封面）、`placeNameProblems`（写的「大类 ▸ 小类」设置位置），在自己的测试里调 |
 | `index.json` 的格式 | `lib/dist-index.ts` | `cirra-plugins-kit/dist-index`；`dist` 用它 |
 | 新插件模板 | `templates/` | `cirra-kit new plugin\|game <id>`（只在多插件仓库里） |

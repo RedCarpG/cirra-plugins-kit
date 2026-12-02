@@ -2,6 +2,7 @@
 
 | 版本 | 日期 | 改了什么 |
 | --- | --- | --- |
+| 0.11.0 | 2026-12-02 | 接口还是 1.50，`api/` 跟到 cirra-deskpet `60c0ffc`：多一个 `settings-guidelines.ts`，Cirra 设置页规范（主线 `docs/settings-guidelines.md`）的自动检查 `checkSettingsSchema(schema, { windowItems, skipVerb })`，纯函数，输入一份设置描述、输出不合规矩的地方（一页一个主操作、有小窗的「打开…」放最前、连着超过 6 项要分组、按钮动词开头）。`sync-api`、`check-api` 的名单加了它。插件仓库不用改；想在自己的测试里查设置栏：`import { checkSettingsSchema } from "cirra-plugins-kit/api/settings-guidelines"`。注意设置窗口拆按钮名用的是另一张更短的动词表，认不出的按钮上写「打开」：动词不在那张表里的按钮写明 `button` |
 | 0.10.1 | 2026-12-01 | `cirra-kit check-api`、`sync-api`：不写 `--from` 时除了旁边的 `../cirra-deskpet`，也找上一层的 `../../cirra-deskpet`；`--from`、`CIRRA_DESKPET` 指的目录不对，或哪儿都找不到，直接说找不到（以前 `check-api` 会把每个接口文件都报成「不一样」）。插件仓库不用改代码 |
 | 0.10.0 | 2026-11-30 | 接口 1.48 → **1.50**，跟主线的号（补记：1.49 设置描述的 `effect`；主线把 `migrate.ids` 记在 1.50）。`settings-schema.ts`、`plugin-api.ts`、`plugin-games.ts` 有改动，别的接口文件只换了文件头里的提交号 |
 | 0.9.0 | 2026-11-30 | 接口 1.47 → **1.48**：`plugin.json` 的 `migrate.ids` 写这个插件以前用过的 id，Cirra 启动时把旧 id 名下的数据搬到新 id，从列表装的旧 id 当成同一个插件更新（只改了 `plugin-api.ts`）。`cirra-kit dist`：`index.json` 每一项多一个可选的 `formerIds`（照抄 `migrate.ids`），旧 id 那一项从列表里拿掉；`migrate.ids` 写了这个仓库里另一个插件的 id 就不发；`checkDistIndex` 查 `formerIds`。插件仓库：要改 id 的，`plugin.json` 改 `id`、写 `"migrate": { "ids": ["<旧 id>"] }`、`cirra.api` 升到 1.48；别的插件不用改 |

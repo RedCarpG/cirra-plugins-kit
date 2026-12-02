@@ -1,0 +1,128 @@
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-guidelines.ts，提交 60c0ffc58d5a324e6044b053e7b0c27b1b0a55fa。
+// ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
+// 设置页规范的自动检查（docs/settings-guidelines.md）：输入一份设置描述，输出不合规矩的地方。纯 TS，不碰 Node，
+// 插件仓库以后通过 kit 复用同一份。主线的卡口在 scripts/settings-guidelines.e2e.test.ts。
+
+import type { ActionDef, SettingItem, SettingSection, SettingsSchema } from "./settings-schema.js";
+
+export type GuidelineRule = "one-primary" | "open-first" | "long-run" | "button-verb";
+
+export interface GuidelineIssue {
+  rule: GuidelineRule;
+  /** 哪一页：模块 id，单拉出来做子栏的段是「模块/段 id」。 */
+  page: string;
+  /** 哪一项（或哪个按钮）；整页的问题不写。 */
+  item?: string;
+  /** 一句话：哪里不对、怎么改。 */
+  message: string;
+}
+
+/** 一段连续的项里没有小标题，最多几项（和页顶目录的 TOC_MIN 同一个数：再多就该分组了）。 */
+export const MAX_RUN = 6;
+
+/** 按钮文字的头一个字：动词（「打开…」「同步」「试一下」）。新动词在这里加，别在检查里放过名词。 */
+export const BUTTON_VERBS: readonly string[] = [
+  "打开", "关闭", "关", "开", "开始", "停止", "停", "暂停", "继续", "重启", "重新", "重试", "重置", "恢复", "同步", "试", "试听", "试一", "听",
+  "添加", "加", "新建", "删除", "删", "清空", "清除", "清理", "移除", "取消", "导入", "导出", "安装", "卸载", "更新", "升级", "检查", "查", "查看", "看",
+  "登录", "退出", "登出", "连接", "断开", "绑定", "解绑", "配对", "授权", "选", "选择", "换", "更换", "改", "修改", "编辑", "设置", "设为", "保存", "保留",
+  "复制", "粘贴", "刷新", "扫描", "测试", "运行", "启动", "启用", "停用", "允许", "拒绝", "确认", "留下", "不要", "让", "叫", "写", "生成", "下载", "上传",
+  "去", "跳到", "显示", "隐藏", "展开", "收起", "录", "说", "念", "播放", "拿", "拉", "挑", "排", "整理", "合并", "拆", "撤销", "应用", "发送", "发", "收",
+  "量", "读", "存", "备份", "换成", "用", "激活", "签", "领", "找", "搜索", "筛选", "标", "标记", "忽略", "清", "释放", "让出",
+  // 设置窗口拆按钮用的那份动词（src/settings-window/action-label.ts）里有的、上面没有的
+  "再", "填", "调", "玩", "不用", "钉", "做", "清掉", "删掉",
+];
+
+export interface GuidelineOptions {
+  /** 一段连续的项没有小标题最多几项（默认 MAX_RUN）。 */
+  maxRun?: number;
+  /** 认的动词（默认 BUTTON_VERBS）。 */
+  verbs?: readonly string[];
+  /** 不查按钮动词的按钮：「模块/项 id」或按钮的 id。破例要在名单旁边写为什么。 */
+  skipVerb?: ReadonlySet<string>;
+  /** 页上有小窗时，那个「打开」按钮的项 id（插件在 plugin.json 里声明了窗口、但项里没写 `window` 时由调用方告诉）。 */
+  windowItems?: readonly string[];
+}
+
+interface Page {
+  id: string;
+  sections: SettingSection[];
+}
+
+/** 一份描述里的页：模块自己一页，写了 `page` 的段单拉出来一页。 */
+export function pagesOf(schema: SettingsSchema): Page[] {
+  const main: SettingSection[] = [];
+  const pages: Page[] = [];
+  for (const section of schema.sections) {
+    if (section.page) pages.push({ id: `${schema.module}/${section.id}`, sections: [section] });
+    else main.push(section);
+  }
+  return main.length ? [{ id: schema.module, sections: main }, ...pages] : pages;
+}
+
+/** 按钮的名字：写了 `button` 的用它（右边按钮上的字），不然是 label。 */
+export const buttonText = (item: SettingItem): string => (item.type === "action" ? (item.button ?? item.label) : "");
+
+const startsWithVerb = (text: string, verbs: readonly string[]) => verbs.some((v) => text.startsWith(v));
+
+function actionsOf(item: SettingItem): ActionDef[] {
+  if (item.type === "list") return [...(item.actions ?? []), ...(item.rowActions ?? [])];
+  if (item.type === "lines") return item.actions ?? [];
+  return [];
+}
+
+export function checkSettingsSchema(schema: SettingsSchema, options: GuidelineOptions = {}): GuidelineIssue[] {
+  const maxRun = options.maxRun ?? MAX_RUN;
+  const verbs = options.verbs ?? BUTTON_VERBS;
+  const issues: GuidelineIssue[] = [];
+  for (const page of pagesOf(schema)) {
+    const items = page.sections.flatMap((s) => s.items);
+    const buttons = items.filter((i): i is Extract<SettingItem, { type: "action" }> => i.type === "action");
+    const verbIssue = (id: string, text: string) => {
+      if (!text || options.skipVerb?.has(id) || options.skipVerb?.has(`${page.id}:${id}`)) return;
+      if (!startsWithVerb(text, verbs)) issues.push({ rule: "button-verb", page: page.id, item: id, message: `按钮「${text}」不是动词开头：写成「打开…」「同步」「试一下」这样做什么的字` });
+    };
+
+    // 1. 每页最多一个主操作
+    // （表格每行的按钮 rowActions 不算：每一行各有各的，写法见规范）
+    const primaries = [...buttons.filter((b) => b.primary).map((b) => b.id), ...items.flatMap((i) => (i.type === "list" ? (i.actions ?? []) : actionsOf(i))).filter((a) => a.primary).map((a) => a.id)];
+    if (primaries.length > 1) issues.push({ rule: "one-primary", page: page.id, message: `一页有 ${primaries.length} 个主操作（${primaries.join("、")}）：只留最要紧的一个标 primary` });
+
+    // 2. 有窗口的页：第一个按钮是「打开…」主操作
+    const windowButtons = buttons.filter((b) => b.window || options.windowItems?.includes(b.id));
+    if (windowButtons.length) {
+      const first = buttons[0];
+      const target = windowButtons[0];
+      if (first !== target) issues.push({ rule: "open-first", page: page.id, item: target.id, message: `有窗口的页要把「${buttonText(target)}」放在所有按钮最前面` });
+      else if (!first.primary || !buttonText(first).startsWith("打开")) issues.push({ rule: "open-first", page: page.id, item: first.id, message: `打开窗口的按钮「${buttonText(first)}」要写成「打开…」并标 primary` });
+    }
+
+    // 3. 连续的项太多没有小标题（段标题算头一个，`heading`、换了一步 `inStep` 算新的一组；写了 `group` 的收进能展开的卡片，不算）
+    for (const section of page.sections) {
+      if (section.fold) continue; // 合着的卡片点开才看，不算摊在页上的
+      let run = 0;
+      let start = "";
+      let lastStep: string | undefined;
+      let reported = false;
+      for (const item of section.items) {
+        if (item.heading || item.inStep !== lastStep) {
+          run = 0;
+          start = item.id;
+          reported = false;
+        }
+        lastStep = item.inStep;
+        // 归了组的（台词按来源分）收进能展开的卡片，不摊在页上
+        if (item.group) continue;
+        run += 1;
+        if (run > maxRun && !reported) {
+          reported = true;
+          issues.push({ rule: "long-run", page: page.id, item: start || section.items[0]?.id, message: `「${section.title}」连着超过 ${maxRun} 项没有小标题：用 heading 分成几小组（不常用的收到最后）` });
+        }
+      }
+    }
+
+    // 4. 按钮文字动词开头（表上、行上的按钮也算）
+    for (const b of buttons) verbIssue(b.id, buttonText(b));
+    for (const item of items) for (const a of actionsOf(item)) verbIssue(a.id, a.label);
+  }
+  return issues;
+}
