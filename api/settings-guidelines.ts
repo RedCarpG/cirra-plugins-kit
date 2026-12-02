@@ -1,8 +1,9 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-guidelines.ts，提交 60c0ffc58d5a324e6044b053e7b0c27b1b0a55fa。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-guidelines.ts，提交 9668fd4a3d85f1f91b7fffa5bfa3b632e17c6a82。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // 设置页规范的自动检查（docs/settings-guidelines.md）：输入一份设置描述，输出不合规矩的地方。纯 TS，不碰 Node，
 // 插件仓库以后通过 kit 复用同一份。主线的卡口在 scripts/settings-guidelines.e2e.test.ts。
 
+import { DEFAULT_BUTTON, splitActionLabel } from "./action-label.js";
 import type { ActionDef, SettingItem, SettingSection, SettingsSchema } from "./settings-schema.js";
 
 export type GuidelineRule = "one-primary" | "open-first" | "long-run" | "button-verb";
@@ -120,8 +121,19 @@ export function checkSettingsSchema(schema: SettingsSchema, options: GuidelineOp
       }
     }
 
-    // 4. 按钮文字动词开头（表上、行上的按钮也算）
-    for (const b of buttons) verbIssue(b.id, buttonText(b));
+    // 4. 按钮文字动词开头（表上、行上的按钮也算）。
+    // 按钮项照设置窗口真的拆法查（splitActionLabel）：没写 `button` 时，拆不出动词按钮上会写成「打开」，
+    // 动词表只认 BUTTON_VERBS 的话检查绿了界面照样错（插件那边 18 个按钮这样，2026-12-02）。
+    for (const b of buttons) {
+      if (b.button) {
+        verbIssue(b.id, b.button);
+        continue;
+      }
+      if (options.skipVerb?.has(b.id) || options.skipVerb?.has(`${page.id}:${b.id}`)) continue;
+      const shown = splitActionLabel(b.label).button;
+      if (shown.startsWith(DEFAULT_BUTTON) && !b.label.trim().startsWith(DEFAULT_BUTTON))
+        issues.push({ rule: "button-verb", page: page.id, item: b.id, message: `「${b.label}」设置窗口拆不出动词，按钮上会写成「${shown}」：写明 button（如 button: "同步"，label 写这一项是什么），或把动词加进 shared/action-label.ts 的 VERBS` });
+    }
     for (const item of items) for (const a of actionsOf(item)) verbIssue(a.id, a.label);
   }
   return issues;

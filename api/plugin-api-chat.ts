@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-chat.ts，提交 60c0ffc58d5a324e6044b053e7b0c27b1b0a55fa。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-chat.ts，提交 9668fd4a3d85f1f91b7fffa5bfa3b632e17c6a82。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // Cirra 插件接口里聊天接口的那几样（接口 1.11，docs/plugins.md §3.6、§9.16）。plugin-api.ts 全部再导出；
 // 插件仓库的 sync-api 把这个文件和 plugin-api.ts、plugin-games.ts 一起复制。只放类型，不碰 Node。
