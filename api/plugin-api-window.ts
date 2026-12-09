@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-window.ts，提交 999ed8e8d3254a07f0cb5c71b24a7a2f8de3b05d。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-window.ts，提交 4dab089b8bb7ddffa73b658788eaac53a22ddd69。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // 插件小窗页面里的窗口按钮（接口 1.41，docs/plugin-windows.md §7 W2、W3，docs/plugins.md §9.46）：window.js 给，插件后台没有。
 // 纯类型和常量，插件仓库 sync-api 一起复制。以后对外。
@@ -11,6 +11,20 @@ export const PLUGIN_WINDOW_MIN_WIDTH = 120;
 export const PLUGIN_WINDOW_MAX_WIDTH = 2560;
 export const PLUGIN_WINDOW_MIN_HEIGHT = 60;
 export const PLUGIN_WINDOW_MAX_HEIGHT = 1600;
+
+/**
+ * plugin.json 小窗的最小宽高（接口 1.51，docs/plugin-windows.md §7 W6，docs/plugins.md §9.57）。以后对外。
+ * - 只在 `resizable: true` 时有用（不能拉伸的小窗本来就是 width × height）；桌面层（`layer: "overlay"`）不认。
+ * - 单位是逻辑像素（和 width、height 一样，换了缩放也是那么大）。两项各写各的，只写一项另一项照旧。
+ * - 夹进 PLUGIN_WINDOW_MIN_* 到 PLUGIN_WINDOW_MAX_*；不是数的当没写。比开窗的 width、height 还大：开窗大小抬到最小值。
+ * - 没写的那一边照旧：最小拉到 240 × 160（width、height 比这还小就以它为准）。写了就以写的为准，可以比 240 × 160 小。
+ * - 用户拖边、最大化回来、记下的大小（插件升版本加大了最小值）、换到缩放不同的屏都守住；那块屏的工作区比最小值还小时以工作区为准，不撑出屏幕。
+ * - 老 Cirra（1.51 以前）不认，照旧能拉到很小：靠它排版的插件把 `cirra.api` 写到 1.51。
+ */
+export interface PluginWindowMinSize {
+  minWidth?: number;
+  minHeight?: number;
+}
 
 /** plugin.json 小窗的叠放（docs/plugin-windows.md §7 W4，docs/plugins.md §9.NEXT）。可选字段，不升接口号：老 Cirra 不认，照旧置顶。以后对外。 */
 export interface PluginWindowStacking {

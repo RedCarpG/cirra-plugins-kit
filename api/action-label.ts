@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/action-label.ts，提交 999ed8e8d3254a07f0cb5c71b24a7a2f8de3b05d。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/action-label.ts，提交 4dab089b8bb7ddffa73b658788eaac53a22ddd69。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // 按钮项（type: "action"）拆成「左边的名字」和「右边按钮上的字」（docs/settings-scan.md §2）：
 // 能点的都在右边，左边只写这一项是什么。纯函数，不碰 DOM。
