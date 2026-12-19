@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-games.ts，提交 4dab089b8bb7ddffa73b658788eaac53a22ddd69。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-games.ts，提交 588f4236a255aef53486f82f3b0c30ed92675903。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // Cirra 插件接口里小游戏的那几样（接口 1.20、1.21、1.25、1.26、1.27、1.28、1.39，docs/minigames-interface.md）。plugin-api.ts 全部再导出；
 // 插件仓库的 sync-api 把这个文件和 plugin-api.ts 一起复制。只放类型和常量，不碰 Node。
@@ -261,8 +261,8 @@ export interface PluginWindowLayer {
 
 /** 读电脑上的东西（接口 1.23，PluginPermissions 继承它）：desktop 是桌面图标、窗口、任务栏的位置和大小（不给名字、标题），她在哪；1.30 起桌宠自己的设置窗口、对话记录也在窗口里（带 app），1.35 起还有游戏中心，置顶的窗口带 topmost；只发给桌面层的页面。 */
 export interface PluginReadsPermission {
-  /** weather（接口 1.31）是 cirra.weather：你那里现在的天气，不给城市名。 */
-  reads?: ("desktop" | "weather")[];
+  /** weather（接口 1.31）是 cirra.weather：你那里现在的天气，不给城市名。reminders（接口 1.52）是 cirra.reminders：你设的提醒。 */
+  reads?: ("desktop" | "weather" | "reminders")[];
 }
 
 /**

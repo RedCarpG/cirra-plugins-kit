@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/action-label.ts，提交 4dab089b8bb7ddffa73b658788eaac53a22ddd69。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/action-label.ts，提交 588f4236a255aef53486f82f3b0c30ed92675903。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // 按钮项（type: "action"）拆成「左边的名字」和「右边按钮上的字」（docs/settings-scan.md §2）：
 // 能点的都在右边，左边只写这一项是什么。纯函数，不碰 DOM。
@@ -6,14 +6,20 @@
 /** 开头是这些动词的：动词上按钮，后面的当名字。长的排前面（「再看一次」先于「再」这种）。 */
 const VERBS = [
   "再看一次", "再查一次", "换一个", "打开", "添加", "清空", "清掉", "重启", "导入", "导出", "安装", "卸载", "新建", "删除", "删掉",
-  "恢复", "开始", "停止", "下载", "更新", "试听", "填", "选", "调", "玩", "不用", "用",
+  "解除", "恢复", "开始", "停止", "下载", "更新", "试听", "填", "选", "调", "玩", "不用", "用",
 ].sort((a, b) => b.length - a.length);
 
 /** 整个就是一个动作、没有宾语的：按钮上照写，左边不写名字（只写说明）。 */
 const BARE = new Set(["试一下", "再查一次", "重试", "登录", "安装", "导入", "改名", "取消", "关掉", "让她说", "重新认识", "现在播报", "从文件装"]);
 
 /** 删东西的动词：名字照写整句（「清空对话记录」），删的是什么要看得清；按钮上写动词。 */
-const DANGER = new Set(["清空", "清掉", "删除", "删掉", "卸载"]);
+const DANGER = new Set(["清空", "清掉", "清除", "删除", "删掉", "移除", "卸载", "解除", "断开"]);
+
+/** 按钮项是不是删东西、断开的（开头是 DANGER 里的动词）：设置窗口画成红字。 */
+export function isDangerLabel(label: string): boolean {
+  const core = label.trim();
+  return [...DANGER].some((v) => core.startsWith(v));
+}
 
 /** 一个字的动词上按钮太单薄，写成两个字（「调…」→「调整…」）。 */
 const VERB_TEXT: Record<string, string> = { 调: "调整", 选: "选择", 填: "填写" };

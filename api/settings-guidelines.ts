@@ -1,12 +1,22 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-guidelines.ts，提交 4dab089b8bb7ddffa73b658788eaac53a22ddd69。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-guidelines.ts，提交 588f4236a255aef53486f82f3b0c30ed92675903。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // 设置页规范的自动检查（docs/settings-guidelines.md）：输入一份设置描述，输出不合规矩的地方。纯 TS，不碰 Node，
 // 插件仓库以后通过 kit 复用同一份。主线的卡口在 scripts/settings-guidelines.e2e.test.ts。
 
-import { DEFAULT_BUTTON, splitActionLabel } from "./action-label.js";
+import { DEFAULT_BUTTON, isDangerLabel, splitActionLabel } from "./action-label.js";
 import type { ActionDef, SettingItem, SettingSection, SettingsSchema } from "./settings-schema.js";
 
-export type GuidelineRule = "one-primary" | "open-first" | "long-run" | "button-verb" | "open-sections" | "status-place";
+export type GuidelineRule =
+  | "one-primary"
+  | "open-first"
+  | "long-run"
+  | "button-verb"
+  | "open-sections"
+  | "status-place"
+  // 排版规则（docs/settings-layout.md，2026-12-17）
+  | "danger-last"
+  | "label-emoji"
+  | "help-length";
 
 export interface GuidelineIssue {
   rule: GuidelineRule;
@@ -18,7 +28,7 @@ export interface GuidelineIssue {
   message: string;
 }
 
-/** 一段连续的项里没有小标题，最多几项（和页顶目录的 TOC_MIN 同一个数：再多就该分组了）。 */
+/** 一段连续的项里没有小标题，最多几项（再多就该分组了）。 */
 export const MAX_RUN = 6;
 
 /** 一页上摊开（不合着）的段最多几个（规则 6：除了「它替你做什么」，接线、排障、高级都合起来）。 */
@@ -35,6 +45,28 @@ export const BUTTON_VERBS: readonly string[] = [
   // 设置窗口拆按钮用的那份动词（src/settings-window/action-label.ts）里有的、上面没有的
   "再", "填", "调", "玩", "不用", "钉", "做", "清掉", "删掉",
 ];
+
+/** 说明露着的第一句最多几个字（规则 4：一行内；设置窗口说明一行约 36 个字，docs/readable-help.md 的 --help-measure）。 */
+export const MAX_HELP_LEAD = 36;
+
+/** 说明露着的那一句：第一个在括号、引号外面的句号为止（和设置窗口 help-text.ts 的切法一样，这里只要长度）。 */
+export function helpLead(text: string): string {
+  const close: Record<string, string> = { "（": "）", "(": ")", "「": "」", "『": "』", "“": "”", "《": "》" };
+  const stack: string[] = [];
+  let out = "";
+  for (const ch of text) {
+    out += ch;
+    if (close[ch]) stack.push(close[ch]);
+    else if (stack.length && ch === stack[stack.length - 1]) stack.pop();
+    else if (!stack.length && "。！？".includes(ch)) return out;
+  }
+  return out;
+}
+
+/** 删东西、断开的按钮：开头是删 / 清空 / 卸载 / 解除（设置窗口画成红字）。只是要确认的（装钩子、写配置）不算。 */
+export const isDangerItem = (item: SettingItem): boolean => item.type === "action" && !item.primary && isDangerLabel(item.label);
+
+const EMOJI = /\p{Extended_Pictographic}/u;
 
 export interface GuidelineOptions {
   /** 一段连续的项没有小标题最多几项（默认 MAX_RUN）。 */
@@ -161,6 +193,30 @@ export function checkPage(page: GuidelinePage, options: GuidelineOptions = {}): 
         issues.push({ rule: "button-verb", page: page.id, item: b.id, message: `「${b.label}」设置窗口拆不出动词，按钮上会写成「${shown}」：写明 button（如 button: "同步"，label 写这一项是什么），或把动词加进 shared/action-label.ts 的 VERBS` });
     }
     for (const item of items) for (const a of actionsOf(item)) verbIssue(a.id, a.label);
+
+    // 排版（docs/settings-layout.md）：红字按钮放一组最后、名字里不用 emoji、说明露着的那句一行内
+    for (const section of page.sections) {
+      let danger: SettingItem | null = null;
+      let lastStep: string | undefined;
+      for (const item of section.items) {
+        if (item.heading || item.inStep !== lastStep) danger = null;
+        lastStep = item.inStep;
+        if (isDangerItem(item)) danger ??= item;
+        else if (danger && JSON.stringify(item.visibleIf) === JSON.stringify(danger.visibleIf)) {
+          // 显示条件不一样的（换了接口才出来的那几项）不算排在它后面
+          issues.push({ rule: "danger-last", page: page.id, item: danger.id, message: `「${danger.label}」是删、断开的按钮，后面还有「${item.label}」：挪到这一组最后` });
+          danger = null;
+        }
+      }
+    }
+    for (const item of items) {
+      if (EMOJI.test(item.label)) issues.push({ rule: "label-emoji", page: page.id, item: item.id, message: `「${item.label}」名字里有 emoji：去掉，要图标用设置窗口的线条图标` });
+      const help = "help" in item ? item.help : undefined;
+      if (help) {
+        const lead = helpLead(help);
+        if ([...lead].length > MAX_HELP_LEAD) issues.push({ rule: "help-length", page: page.id, item: item.id, message: `「${item.label}」的说明第一句 ${[...lead].length} 个字：砍到 ${MAX_HELP_LEAD} 字以内（一行），细节放后面几句（收在「更多」里）` });
+      }
+    }
 
     // 6. 按你要做什么分组（规则 6）：摊开的段最多 MAX_OPEN 个；现状（status）只放第一段和合着的段
     if (!options.skipGrouping?.has(page.id)) {

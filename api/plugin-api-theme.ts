@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-theme.ts，提交 4dab089b8bb7ddffa73b658788eaac53a22ddd69。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-theme.ts，提交 588f4236a255aef53486f82f3b0c30ed92675903。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // 插件网页跟 Cirra 主题（接口 1.33，docs/plugins.md §9.38、docs/menu-redesign.md §4.1–4.3）。
 // plugin.json 的 theme 写跟多少；插件页面里 window.js 给的 cirra.theme 拿到的就是 CirraTheme。

@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-chat.ts，提交 4dab089b8bb7ddffa73b658788eaac53a22ddd69。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-chat.ts，提交 588f4236a255aef53486f82f3b0c30ed92675903。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // Cirra 插件接口里聊天接口的那几样（接口 1.11，docs/plugins.md §3.6、§9.16）。plugin-api.ts 全部再导出；
 // 插件仓库的 sync-api 把这个文件和 plugin-api.ts、plugin-games.ts 一起复制。只放类型，不碰 Node。
@@ -6,14 +6,14 @@
 import type { PluginPanel } from "./plugin-api.js";
 
 /**
- * 一种聊天接口（接口 1.11，docs/plugins.md §3.6、§9.16）：在「💬 聊天」的「和谁聊」里多一项。主线自带 Claude 和 OpenAI 兼容接口；
+ * 一种聊天接口（接口 1.11，docs/plugins.md §3.6、§9.16）：在「💬 聊天」的「聊天模型」里多一项。主线自带 Claude 和 OpenAI 兼容接口；
  * 说话方式自成一套的（要借本机某个程序、只有自家 SDK 的）用插件加。选了它时，桌面聊天、插件开的单独对话、「让她写几句」都走它。
  * 人设、记忆、她的工具由 Cirra 交给它；气泡、打断、表情、时间这些也是 Cirra 管，插件只管把一句话交给那边、把回答一段段拿回来。
  */
 export interface PluginChatProvider {
-  /** 要写在 plugin.json 的 contributes.chatProviders 里；小写字母、数字、短横线，不能是 claude、openai。也是存在「和谁聊」里的值。 */
+  /** 要写在 plugin.json 的 contributes.chatProviders 里；小写字母、数字、短横线，不能是 claude、openai。也是存在「聊天模型」里的值。 */
   id: string;
-  /** 「和谁聊」里的名字（「Codex（ChatGPT 登录）」）。 */
+  /** 「聊天模型」里的名字（「Codex（ChatGPT 登录）」）。 */
   label: string;
   /** 短的名字（「Codex」）：「现在用 Codex」、出错时说。不写用 label。 */
   name?: string;
