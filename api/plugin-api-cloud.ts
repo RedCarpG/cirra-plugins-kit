@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-cloud.ts，提交 588f4236a255aef53486f82f3b0c30ed92675903。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-cloud.ts，提交 4048370559f713bb152c2e3e1fb7487c9e996527。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // 云端连接（接口 1.54 的 cirra.cloud，docs/plugins.md §9.60；设计在 cirra-plugins 的 docs/cloud-hub.md §4）。
 // 你自己部署的服务端（cirra-cloud）的地址和设备密钥只在主线存一份，在「云端」插件那一栏里填一次；

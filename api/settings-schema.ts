@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-schema.ts，提交 588f4236a255aef53486f82f3b0c30ed92675903。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/settings-schema.ts，提交 4048370559f713bb152c2e3e1fb7487c9e996527。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // 设置描述：所有模块共用的格式（docs/extensions.md §3）。v0.13 的通知模组是第一个用它的 Cirra 模块；
 // v0.14 的托盘、设置窗口都只认这个格式。前端用 `import type` 引用。
@@ -73,7 +73,7 @@ interface ItemBase {
   icon?: string;
   /** 设置窗口里在名字旁边放「详细 ›」，跳到这一栏（模块，或者「模块/子栏」），比如通知里 Claude Code 跳到它的联动页。托盘不管。 */
   link?: string;
-  /** 那个链接上写什么（默认「详细 ›」）；比如没填 key 时写「去填密钥 ›」跳到【扩展 ▸ 连接的账号】（2026-11-12）。 */
+  /** 那个链接上写什么（默认「详细 ›」）；比如没填 key 时写「去填密钥 ›」跳到【插件 ▸ 连接的账号】（2026-11-12）。 */
   linkLabel?: string;
   /** 别的项是这些值时才显示，比如 { "dnd.quiet": true }。 */
   visibleIf?: Record<string, boolean | string | string[]>;
@@ -136,6 +136,8 @@ export interface ListRow {
   label: string;
   /** 灰色的第二行，比如状态、大小。 */
   detail?: string;
+  /** 0–100：名字右边画一条占比条（模型用量「按功能」，docs/usage-page-2.md）；老的设置窗口不认就只有字。 */
+  percent?: number;
   actions?: string[];
   params?: Record<string, unknown>;
 }
@@ -152,13 +154,21 @@ export interface LineRow {
 }
 
 export type SettingItem =
-  | (ItemBase & { type: "toggle" })
+  /**
+   * `lead`（接口 1.57，docs/plugins.md §9.64）：这一页的主开关（工具插件的「启动 / 停止」这种）：放在第一段第一项，
+   * 设置窗口里画成一块醒目的卡片，开着时带强调色。一页最多一个。老 Cirra 不认，照普通开关画。以后对外。
+   */
+  | (ItemBase & { type: "toggle"; lead?: boolean })
   /**
    * 单选。`picker`：选项多、要看图或者试听的（形象、声音），设置窗口里画成「现在是哪个 + 换…」，点开是一格一格的
    * （v0.25 第②步）；托盘照常是单选。`preview`：每个选项能「▶ 试听」（选项的 id 是声音）。
    */
   | (ItemBase & { type: "select"; options: SettingOption[]; picker?: boolean; preview?: boolean })
-  | (ItemBase & { type: "text" })
+  /**
+   * 一行字。`pickFile`（插件接口 1.59，以后对外）：填的是文件夹或文件的路径，输入框右边多一个「选择…」，选好的路径当成这一项的值
+   * 交回（和手填一样走 set）。不认它的老设置窗口只画输入框。docs/settings-layout.md 规则 13。
+   */
+  | (ItemBase & { type: "text"; pickFile?: PickFile })
   /** 选颜色（值是 #rrggbb）。 */
   | (ItemBase & { type: "color" })
   | (ItemBase & { type: "number"; min?: number; max?: number; step?: number; unit?: string })
@@ -179,8 +189,11 @@ export type SettingItem =
    * 不写照旧是普通按钮。以后对外。
    */
   | (ItemBase & { type: "action"; action: string; inputs?: ActionInput[]; confirm?: string; url?: string; primary?: boolean; pickFile?: PickFile; button?: string; window?: string })
-  /** 只读的一行状态（比如显卡占用、连上没有）。值是要显示的文字。`busy`：正在做（量占用空间），文字前面转个圈。 */
-  | (ItemBase & { type: "status"; busy?: boolean })
+  /**
+   * 只读的一行状态（比如显卡占用、连上没有）。值是要显示的文字。`busy`：正在做（量占用空间），文字前面转个圈。
+   * `percent`（0–100）：文字前面画一条进度条，70% 起变黄、90% 起变红（订阅额度，docs/usage-page-2.md），和 `busy` 一起写的是做到哪了、不变色；老的设置窗口不认就只有字。
+   */
+  | (ItemBase & { type: "status"; busy?: boolean; percent?: number })
   /** 一张图（比如插件 wechat 扫码绑定的二维码）。值是 data:image/… 的网址，别的不画。托盘不管。 */
   | (ItemBase & { type: "image"; alt: string })
   /**
@@ -232,7 +245,7 @@ export interface SettingsSchema {
   sections: SettingSection[];
   /**
    * 别的模块要在设置窗口里多一栏（docs/plugins.md §3.3）：开着的插件各自那一栏放在哪个大类、左边叫什么。
-   * 只有「扩展 ▸ 插件」（plugins）发。
+   * 只有「插件」（plugins）发。
    */
   extraViews?: { module: string; category: string; label: string }[];
   /**
@@ -241,6 +254,51 @@ export interface SettingsSchema {
    * 不写的照旧从标了 attention 的项里取。`text` 写成一句话（「还没填机器人密钥」），不写「点右边」「点下面」：这句话不在那一项旁边。
    */
   setup?: { state: "done" | "todo" | "error"; text: string; detail?: string; go?: string; button?: string };
+  /** 这一栏连着的独立程序：名字、版本、有没有新版（接口 1.61，SettingProgram）。插件详细页最上面那一块的第一行。以后对外。 */
+  program?: SettingProgram;
+}
+
+/**
+ * 插件连着的独立程序（接口 1.61，docs/settings-layout.md §7）：账本连着 Ledgerloom、Discord 连着 Bot 程序。
+ * 插件只报数据，句子由 Cirra 拼（program-line.ts 的 programLine），每个插件说法一样。老版本 Cirra 不认识就不画。
+ * 报了它，设置里就别再放名字带「版本」的行（规范 program-once）：同一个版本只在一处。
+ */
+export interface SettingProgram {
+  /** 点按钮时带回来的项 id（像 "ledgerloom.program"）：走 panel.action(id, "check" | "update")，只有主人亲手点才发。 */
+  id: string;
+  /** 程序名，照它自己的写法（LedgerLoom、MarketLens）。 */
+  name: string;
+  /** 现在的版本；查不到就不写。 */
+  version?: string;
+  /**
+   * latest 已经是最新；update 有新版（写 latest）；restart 新的已经装好、重启那个程序后生效；
+   * unknown 不知道有没有新的；checking / updating 正在查、正在更新。
+   */
+  state: "latest" | "update" | "restart" | "unknown" | "checking" | "updating";
+  /** 新版本号（state 是 update 时）。 */
+  latest?: string;
+  /** 一句补充，最多 30 字（「还不能更新：账本开着」「没连上」）。 */
+  note?: string;
+  /** 长说明（为什么更新不了、上次失败在哪），最多 400 字：收在这一行的「更多」里。 */
+  detail?: string;
+  /** 这一行要你留意（上次没更新成、演练没通过）：画成提醒色。有新版本来就带提醒色，不用再写。 */
+  warn?: boolean;
+  /**
+   * 插件做得到的才报：check 画成「检查更新」，update 画成「更新」（只在 state 是 update 时出）。
+   * 有新版但暂时更新不了：只报 check，画的就是「检查更新」。
+   */
+  actions?: ("check" | "update")[];
+  /**
+   * 正在更新时做到哪（接口 1.62，docs/settings-layout.md §10）：state 是 updating 时，这一行下面画进度条。
+   * `step`：现在在做什么，最多 20 字（「装依赖」）；`since`：什么时候开始的（Date.now()），Cirra 写「已经 1 分 20 秒」、自己往上走；
+   * `percent`（0–100）：知道到百分之几才写，不知道就不写，画成来回走的条，别编一个数。
+   */
+  progress?: { step?: string; since?: number; percent?: number };
+  /**
+   * 改了什么（接口 1.64，docs/settings-layout.md §11）：一条一句，新的在前。state 是 update 时是新版的内容，画成「改了什么」；
+   * latest、restart 时是刚换上的这一版的，画成「刚更新了什么」。最多画 40 条、每条 160 字，多的写「还有几条」。没有就不写。
+   */
+  changes?: string[];
 }
 
 /** 项的 id → 现在的值。toggle 是 boolean，select / text / status 是 string，number 是数字，list 是每行，lines 是每句。 */
@@ -283,7 +341,7 @@ export function cleanResult(outcome: SetResult): SetResult {
 /** visibleIf 满足没有。 */
 export function isVisible(item: SettingItem, values: SettingValues): boolean {
   if (!item.visibleIf) return true;
-  // 写成数组：是其中一个就显示（v0.19：「让她用工具」在 OpenAI 兼容接口和插件加的接口下都有）
+  // 写成数组：是其中一个就显示（v0.19：「允许使用工具」在 OpenAI 兼容接口和插件加的接口下都有）
   return Object.entries(item.visibleIf).every(([id, want]) => (Array.isArray(want) ? want.includes(values[id] as string) : values[id] === want));
 }
 

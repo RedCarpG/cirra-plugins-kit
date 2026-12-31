@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api.ts，提交 588f4236a255aef53486f82f3b0c30ed92675903。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api.ts，提交 4048370559f713bb152c2e3e1fb7487c9e996527。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // Cirra 插件接口（docs/plugins.md）：插件的 plugin.json 长什么样、activate(cirra) 拿到的 cirra 能做什么。
 // 插件仓库从这里复制一份（scripts/sync-api.mjs），所以这个文件只引 shared 里的类型，不碰 Node。
@@ -20,17 +20,25 @@
 // 1.17：插件看你交给她的剪贴板、拖给她的字（contributes.clip、cirra.clip.onText），§9.22。1.18：插件递字给看剪贴板的插件（contributes.shareText、clip.share、from "plugin"），§9.23。1.19：她的通知转给插件（contributes.relay、cirra.notifications.onRelay），§9.24。
 // 1.20：小游戏（plugin.json 的 game、cirra.games、cirra.pet.react）：「扩展 ▸ 小游戏」里列出来、开一局、成绩交给主线存、她的反应，docs/minigames-interface.md。1.21：现在的状态（cirra.status：全屏、打游戏模式、免打扰、专注、在不在电脑前）；小游戏的小窗里 cirra.onPause / onResume（全屏、打游戏模式时主线叫停）。1.23：桌面层（小窗的 layer: "overlay"、页面 cirra.hit、games.raise）、桌面读数（permissions.reads: ["desktop"]、页面 cirra.desktop.onLayout）。
 // 1.24：cirra.pet.react 的 line（用插件登记的台词，你在「通知 ▸ 台词」里能改）；聊天里开小游戏也比 game.tags，docs/plugins.md §9.29。1.25：小游戏让她用模型说话（games.talk、setContext、onChat、talkLevel、onOpenRecord、pet.react 回 PluginSaid、permissions.talk、game.talk），§9.30。1.26：小游戏的本机素材（plugin.json 的 assets、cirra.assets），docs/minigames-interface.md「做出来的：本机素材」。1.27：聊天里开小游戏时 games.onStart 的 how.tag（对上的那个 game.tags）、桌宠输入框认围棋坐标和象棋记谱，§9.31。1.28：game.talk.chatWords 最多 64 个（三种棋的词放得下），§9.32。1.29：背景音乐（cirra.music、permissions.music），docs/music-player.md §7。1.30：桌面读数的窗口里带上桌宠自己的设置窗口、对话记录（windows[].app），docs/plugins.md §9.34。
-// 1.31：现在的天气（cirra.weather、permissions.reads 的 "weather"），docs/plugins.md §9.36。
-// 1.32：pet.react 的 moment 多了一局下完的五个（cheer、pout、relieved、stunned、applaud），docs/plugins.md §9.37。1.32 在 1.34 之后才合进来（云端 DEV-cloud 做的）。
+// 1.31：现在的天气（cirra.weather、permissions.reads 的 "weather"），docs/plugins.md §9.36。1.32：pet.react 的 moment 多了一局下完的五个（cheer、pout、relieved、stunned、applaud），§9.37。
 // 1.33：插件网页跟主题（plugin.json 的 theme、页面里的 cirra.theme、--cirra-* 变量、data-cirra-style），plugin-api-theme.ts，docs/plugins.md §9.38。
-// 1.34：设置网页块（plugin.json 的 settings.page、保留窗口名 "settings"），plugin-api-theme.ts，docs/plugins.md §9.39。
-// 1.47：天象 cirra.sky（月相、日出日落、往后的天象事件，本机算，plugin-api-sky.ts），docs/plugins.md §9.52。
+// 1.34：设置网页块（plugin.json 的 settings.page、保留窗口名 "settings"），plugin-api-theme.ts，docs/plugins.md §9.39。1.47：天象 cirra.sky（月相、日出日落、往后的天象事件，本机算，plugin-api-sky.ts），docs/plugins.md §9.52。
 // 1.48：设置那一栏的按钮可以写 window（开的是自己哪个小窗）：小窗开着时菜单、轮盘里这一项亮着，再点一下关掉（settings-schema.ts 的 CLOSE_WINDOW_ACTION），docs/plugins.md §9.53。
 // 1.49：设置那一栏的模块、段、项、按钮可以写 effect（改了以后她说哪一类话，settings-schema.ts 的 SettingEffect）；不认识的当没写，{ say } 只认「设置变了」登记过的种类（plugins/effect-check.ts），docs/plugins.md §9.54。
 // 1.51：插件小窗的最小宽高（plugin.json 的 minWidth、minHeight，plugin-api-window.ts 的 PluginWindowMinSize），docs/plugins.md §9.57。1.52：读你设的提醒（cirra.reminders、permissions.reads 的 "reminders"，plugin-api-reminders.ts），§9.58。
 // 1.54：云端连接 cirra.cloud（主线存一份服务端地址和设备密钥，「云端」插件 configure，别的插件按 permissions.cloud 的地址名单经主线 fetch，拿不到密钥），plugin-api-cloud.ts，docs/plugins.md §9.60。
 // 1.53：连接器的 ask 名单（改的工具她能用，每次先经插件的 connectors.guard 检查、再在气泡里问你）、guard 的 check / applied / seen，plugin-api-connectors.ts，docs/plugins.md §9.59。
+// 1.55：台词的性格版本（PluginLineKind.variants：温柔、傲娇、沉稳、活泼，persona-meta.ts）、来源的口气说明（PluginSource.tone），docs/persona-lines.md §4、docs/plugins.md §9.61。
 // 1.50：插件改了 id 不丢数据（plugin.json 的 migrate.ids：以前用过的 id，旧 id 名下的数据一次搬到新 id 下），docs/plugins.md §9.55。
+// 1.56：工具页面（plugin.json 的 contributes.toolPage、cirra.toolPage，plugin-api-tool-page.ts），docs/plugins.md §9.62。1.66：她答话时展示它（toolPage.show），docs/show-pages.md、§9.73。
+// 1.67：插件页面里点链接（windows.openLink）、点了按钮才把一段文字交给模型（chat.digest），docs/plugins.md §9.74。1.68：cirra.mail、needs 的表，§9.75。
+// 1.57：设置描述里开关的 `lead`（settings-schema.ts）：这一页的主开关，第一段第一项，画成醒目的卡片，docs/plugins.md §9.64。
+// 1.65：手机上看和用插件（plugin.json 的 contributes.phone、cirra.phone 的 show 和 toolPage，plugin-api-phone.ts），docs/phone-app.md、docs/plugins.md §9.72。
+// 1.64：program 的 changes：新版（或者刚换上的这一版）改了什么，一条一句，Cirra 收在「改了什么」里，docs/settings-layout.md §11、docs/plugins.md §9.71。
+// 1.62：program 的 progress：正在更新时做到哪一步、已经多久、百分之几，Cirra 画进度条，docs/settings-layout.md §10、docs/plugins.md §9.69。
+// 1.61：设置描述顶层的 program（SettingProgram）：插件连着的独立程序的名字、版本、有没有新版，Cirra 画在插件页最上面（docs/settings-layout.md §7、docs/plugins.md §9.68）。老插件不用改。
+// 1.60：toolPage.open 在主人亲手改设置的那一下里也能开（拨上启动开关后自动打开页面），docs/plugins.md §9.67。1.59：设置描述里文字项的 pickFile（填路径的一行带「选择…」），docs/plugins.md §9.66。
+// 1.58：私密的工具（PluginTool.private）、她替你打开工具页面（cirra.toolPage.asked、open），docs/plugins.md §9.65。
 // 1.45：拖来的链接交给插件读（plugin.json 的 contributes.linkReaders、cirra.links.onRead，plugin-api-links.ts），docs/plugins.md §9.50。
 // 1.44：长音频转文字 cirra.voice.transcribe、transcriber、installTranscriber（PluginAudio 和 voice 挪进 plugin-api-voice.ts），docs/plugins.md §9.49。
 // 1.40：她的形象 cirra.character（现在的人物是谁、主色；网页里另有头像、像素图，plugin-api-character.ts，docs/plugins.md §9.45）。1.41：小窗页面的 cirra.maximize / maximized / onMaximize / minimize（plugin-api-window.ts，§9.46）。1.42：设置那一栏的按钮做完交回 { result: "ok", note }，她说「好了」、说明写在气泡下面（§9.47）。1.43：通知下面的链接可以写 window：点了开这个插件自己的小窗（§9.48）。
@@ -43,16 +51,21 @@
 import type { SetResult, SettingsSchema, SettingValues } from "./settings-schema.js";
 import type { PluginGameManifest, PluginGamesHost, PluginReadsPermission, PluginTalkPermission, PluginWindowLayer } from "./plugin-games.js";
 export * from "./plugin-games.js"; // 小游戏的那几样（接口 1.20、1.21）单独一个文件，插件仓库 sync-api 一起复制
-import type { PluginChatProvider } from "./plugin-api-chat.js";
+import type { PluginChatProvider, PluginDigestHost, PluginDigestPermission } from "./plugin-api-chat.js";
+import type { PluginMailHost, PluginMailPermission } from "./plugin-api-mail.js"; export * from "./plugin-api-mail.js"; // 按条件拿邮件（1.68）
+import type { PluginNeed } from "./plugin-api-needs.js"; export * from "./plugin-api-needs.js"; // 前提条件（1.68），插件仓库 sync-api 一起复制
+import type { PluginPhoneHost } from "./plugin-api-phone.js"; export * from "./plugin-api-phone.js"; // 手机（1.65）
 import type { PluginPictureManifest, PluginSettingsPage, PluginThemeMode } from "./plugin-api-theme.js";
 export * from "./plugin-api-theme.js"; // 插件网页跟主题（接口 1.33）单独一个文件，插件仓库 sync-api 一起复制
 export * from "./plugin-api-chat.js"; // 聊天接口的那几样（接口 1.11）单独一个文件（2026-11-15 拆的），插件仓库 sync-api 一起复制
 import type { PluginDeedsHost, PluginDeedsPermission } from "./plugin-api-deeds.js"; export * from "./plugin-api-deeds.js"; // 事迹（接口 1.37），插件仓库 sync-api 一起复制
 import type { PluginTokensHost, PluginTokensManifest, PluginTokensPermission } from "./plugin-api-tokens.js"; export * from "./plugin-api-tokens.js"; // 凭证（接口 1.38），插件仓库 sync-api 一起复制
-import type { PluginCharacterHost } from "./plugin-api-character.js"; export * from "./plugin-api-character.js"; export * from "./plugin-api-window.js"; import type { PluginWindowMinSize, PluginWindowStacking } from "./plugin-api-window.js"; // 她的形象（1.40）、小窗按钮（1.41）、小窗叠放（alwaysOnTop）、最小宽高（1.51），插件仓库 sync-api 一起复制
+import type { PluginCharacterHost } from "./plugin-api-character.js"; export * from "./plugin-api-character.js"; export * from "./plugin-api-window.js"; import type { PluginWindowDock, PluginWindowMinSize, PluginWindowStacking, PluginWindowLinks } from "./plugin-api-window.js"; // 她的形象（1.40）、小窗按钮（1.41）、小窗叠放（alwaysOnTop）、最小宽高（1.51），插件仓库 sync-api 一起复制
 import type { PluginVoiceHost } from "./plugin-api-voice.js"; export * from "./plugin-api-voice.js"; // 她的声音：合成（1.9）、长音频转文字（1.44），插件仓库 sync-api 一起复制
 import type { PluginLinksHost } from "./plugin-api-links.js"; export * from "./plugin-api-links.js"; // 拖来的链接交给插件读（1.45），插件仓库 sync-api 一起复制
 import type { PluginSkyHost } from "./plugin-api-sky.js"; export * from "./plugin-api-sky.js"; // 天象（1.47），插件仓库 sync-api 一起复制
+import type { PluginAlonePermission, PluginToolPageHost } from "./plugin-api-tool-page.js"; export * from "./plugin-api-tool-page.js";
+import type { Temperament } from "./persona-meta.js"; export { TEMPERAMENTS, TEMPERAMENT_LABELS, type Temperament } from "./persona-meta.js"; // 台词的性格版本（1.55），插件仓库 sync-api 一起复制
 import type { PluginRemindersHost } from "./plugin-api-reminders.js"; export * from "./plugin-api-reminders.js"; // 读提醒（1.52），插件仓库 sync-api 一起复制
 import type { PluginCloudHost, PluginCloudPermission } from "./plugin-api-cloud.js"; export * from "./plugin-api-cloud.js"; // 云端连接（1.54），插件仓库 sync-api 一起复制
 import type { PluginAgenda, PluginConnector, PluginConnectorGuard } from "./plugin-api-connectors.js"; export * from "./plugin-api-connectors.js"; // 账号连接器（1.14）、改的工具每次问你（1.53），插件仓库 sync-api 一起复制
@@ -63,12 +76,14 @@ export type PluginClipSender = { plugin: string; name: string; label?: string };
 /** 她说出来、显示出来的一条通知（接口 1.19 的 onRelay，§9.24）。level：念了还是只显示；at：说出来的时刻；link 只给网址的；away：主人像不像不在电脑前（空闲 ≥ 5 分钟算不在：true 不在、false 在、null 不知道，桌宠窗口还没报过或读不出空闲）。 */
 export type PluginRelayNotice = { source: { id: string; label: string }; text: string; detail?: string; link?: { label: string; url: string }; emotion: string; level: "speak" | "show"; at: number; away: boolean | null };
 
-export const PLUGIN_API = "1.54"; // 主线现在的接口版本（1.54：云端连接 cirra.cloud、permissions.cloud；1.53：连接器的 ask 名单、connectors.guard，改之前插件查、气泡里问你；1.52：读提醒 cirra.reminders、permissions.reads 的 "reminders"；1.51：小窗的 minWidth、minHeight；1.50：改 id 的 migrate.ids；1.49：设置描述的 effect，改了以后她说哪一类话；1.48：按钮的 window，小窗开着时菜单里亮、再点关掉；1.47：天象 cirra.sky；1.46：小窗大小上限放到 2560 × 1600；1.45：拖来的链接交给插件读 links.onRead、contributes.linkReaders；1.44：长音频转文字 voice.transcribe；1.43：通知的链接能开插件自己的小窗 link.window；1.42：按钮做完交回一句说明 note；1.41：小窗页面的最大化、最小化；1.40：她的形象 cirra.character；1.39：游戏中心底部 game.dock、games.showCenter；1.38：凭证 cirra.tokens、accepts；1.37：事迹 cirra.deeds；1.36：图标、封面 icon、game.cover；1.35：桌面读数的窗口带 topmost、游戏中心 app "games"；1.34：设置网页块 settings.page；1.33：插件网页跟主题 theme、cirra.theme；1.32：pet.react 的一局下完五个时刻，在 1.34 之后才合进来；1.31：现在的天气 cirra.weather；1.30：桌面读数带桌宠自己的设置窗口、对话记录；1.22：设置描述的 setup、steps、表的 empty、searchRows；1.23：桌面层、桌面读数；1.24：pet.react 的 line、小游戏按 tags 找；1.25：小游戏让她用模型说话，plugin-games.ts；1.26：本机素材；1.27：小游戏开局的 tag、认围棋坐标和象棋记谱；1.28：chatWords 上限 64；1.29：背景音乐 cirra.music）
+export const PLUGIN_API = "1.69"; // 主线现在的接口版本（1.69：插件自己的设置里开关一条邮件 mail.setOn；1.68：从邮件插件按条件拿邮件 cirra.mail、permissions.mail，前提条件 needs 能写成一张表；1.67：页面里点链接 windows.openLink、点了才交给模型的 chat.digest；1.66：她答话时展示工具页面 toolPage.show；1.65：手机上的页面 cirra.phone、contributes.phone；1.64：program 的 changes，新版改了什么；1.63：toolPage.startAlone、permissions.alone，启动的程序单独运行、不跟着 Cirra 关；1.62：program 的 progress，更新做到哪；1.61：设置描述的 program，插件连着的程序叫什么、哪一版、有没有新的；1.60：你在设置里亲手改的那一下里也能 toolPage.open；1.59：设置里填路径的那一行带「选择…」pickFile；1.58：私密的工具 private、toolPage.asked / open；1.57：设置里开关的 lead，一页的主开关画得醒目；1.56：工具页面 cirra.toolPage、contributes.toolPage，主窗口「工具」那一组照插件报的画；1.55：台词的性格版本 variants、来源的口气说明 tone；1.54：云端连接 cirra.cloud、permissions.cloud；1.53：连接器的 ask 名单、connectors.guard，改之前插件查、气泡里问你；1.52：读提醒 cirra.reminders、permissions.reads 的 "reminders"；1.51：小窗的 minWidth、minHeight；1.50：改 id 的 migrate.ids；1.49：设置描述的 effect，改了以后她说哪一类话；1.48：按钮的 window，小窗开着时菜单里亮、再点关掉；1.47：天象 cirra.sky；1.46：小窗大小上限放到 2560 × 1600；1.45：拖来的链接交给插件读 links.onRead、contributes.linkReaders；1.44：长音频转文字 voice.transcribe；1.43：通知的链接能开插件自己的小窗 link.window；1.42：按钮做完交回一句说明 note；1.41：小窗页面的最大化、最小化；1.40：她的形象 cirra.character；1.39：游戏中心底部 game.dock、games.showCenter；1.38：凭证 cirra.tokens、accepts；1.37：事迹 cirra.deeds；1.36：图标、封面 icon、game.cover；1.35：桌面读数的窗口带 topmost、游戏中心 app "games"；1.34：设置网页块 settings.page；1.33：插件网页跟主题 theme、cirra.theme；1.32：pet.react 的一局下完五个时刻，在 1.34 之后才合进来；1.31：现在的天气 cirra.weather；1.30：桌面读数带桌宠自己的设置窗口、对话记录；1.22：设置描述的 setup、steps、表的 empty、searchRows；1.23：桌面层、桌面读数；1.24：pet.react 的 line、小游戏按 tags 找；1.25：小游戏让她用模型说话，plugin-games.ts；1.26：本机素材；1.27：小游戏开局的 tag、认围棋坐标和象棋记谱；1.28：chatWords 上限 64；1.29：背景音乐 cirra.music）
 /** 插件 id：小写字母开头，小写字母、数字、短横线。也是数据文件夹、凭据名字的前缀。 */
 export const PLUGIN_ID = /^[a-z][a-z0-9-]{1,39}$/;
 
 /** plugin.json 里写的权限（§7）。只是说明，给你看；主线能管的地方另外管。 */
-export interface PluginPermissions extends PluginReadsPermission, PluginTalkPermission, PluginDeedsPermission, PluginTokensPermission, PluginCloudPermission {
+type PluginPagePermission = PluginAlonePermission & PluginDigestPermission;
+export interface PluginPermissions extends PluginReadsPermission, PluginTalkPermission, PluginDeedsPermission, PluginTokensPermission, PluginCloudPermission, PluginPagePermission,
+  PluginMailPermission {
   /** 连哪些地址（主机名，或者 主机:端口）。 */
   network?: string[];
   /** 起哪些程序。 */
@@ -85,17 +100,14 @@ export interface PluginPermissions extends PluginReadsPermission, PluginTalkPerm
   music?: boolean;
 }
 
-/** 要你填的账号、key（【扩展 ▸ 连接的账号】那一页，§8.5；以前在「联动」下面）。值存在凭据管理器里，名字是 `插件id.xxx`。 */
+/** 要你填的账号、key（【插件 ▸ 连接的账号】那一页，§8.5；以前在「联动」下面）。值存在凭据管理器里，名字是 `插件id.xxx`。 */
 export interface PluginAccount {
   secret: string;
   label: string;
   help?: string;
   /** 去哪弄（「打开网页」）。 */
   url?: string;
-  /**
-   * 怎么填（接口 1.8）：不写是在那一页直接填（密码框）；"panel" 是在插件自己那一栏里连（扫码绑定这种），
-   * 那一页只写连没连、放一个「去连接 ›」。
-   */
+  /** 怎么填（1.8）：不写是在那一页直接填（密码框）；"panel" 是在插件自己那一栏里连（扫码绑定这种），那一页只写连没连、放一个「去连接 ›」。 */
   fill?: "panel";
 }
 
@@ -112,13 +124,15 @@ export interface PluginManifest extends PluginGameManifest, PluginPictureManifes
    */
   provides?: string[];
   /**
-   * 放在「扩展 ▸ 插件」的哪一组（2026-11-10 起新插件都写）：「聊天和陪伴」「工作」「生活和娱乐」，或者自己起一个短名字（新的一组）。
-   * 没写的照 uses 猜，猜不出放「其他」。可选，不认它的老 Cirra 照样能装。
+   * 放在「插件」的哪一组（2026-11-10 起新插件都写）：「聊天」「日程和文档」「开发和创作」「财务」「出行」「生活」「影音和游戏」「同步」，
+   * 或者自己起一个短名字（新的一组）。没写的照 uses 猜，猜不出放「其他」。可选，不认它的老 Cirra 照样能装。
    */
   group?: string;
   author?: string;
   /** 从哪来（仓库地址）。 */
   source?: string;
+  /** 填好账号还用不了，得先有这样东西（自己的软件、服务），写它叫什么，比如 "ArtLoom"：引导里不推荐它。1.68 起能写成一张表，分「必须有」「有了更好用」，也能写别的插件（§9.75）；老 Cirra 不认表。 */
+  needs?: string | PluginNeed[];
   /** 会不会进以后的官方列表；有条款风险的写 false。 */
   official?: boolean;
   /** 要的接口版本，"1.0" 这样。 */
@@ -136,7 +150,7 @@ export interface PluginManifest extends PluginGameManifest, PluginPictureManifes
    * 来源 id 可以是旧的（搬家时 "market" 照旧，你改过的台词、提醒方式都还在）。
    */
   /** lyrics（1.10）：会登记歌词来源，写 true。chatProviders（1.11）：会加的聊天接口 id。clip（1.17）：看你交给她的剪贴板。shareText（1.18）：会用 clip.share 递字给别的插件，写一句递的是什么（最多 60 字，打开前给你看）或者 true。relay（1.19）：收她说出来的通知，写 true。 */
-  contributes?: { tools?: string[]; sources?: string[]; windows?: PluginWindowSpec[]; routes?: string[]; lyrics?: boolean; chatProviders?: string[]; connectors?: PluginConnector[]; clip?: boolean; shareText?: true | string; relay?: boolean; linkReaders?: string[] };
+  contributes?: { tools?: string[]; sources?: string[]; windows?: PluginWindowSpec[]; routes?: string[]; lyrics?: boolean; chatProviders?: string[]; connectors?: PluginConnector[]; clip?: boolean; shareText?: true | string; relay?: boolean; linkReaders?: string[]; /** 接口 1.56：报一个工具页面（cirra.toolPage）。 */ toolPage?: boolean; /** 接口 1.65：手机上有页面（cirra.phone）。 */ phone?: boolean };
   /**
    * 搬家（§9.2）：module 是旧的模块开关（以前开着就自动打开这个插件）；files 是数据目录里的旧文件，local 是 local.json 里的几项，
    * 插件打开时复制进它的数据文件夹（files 原名，local 放进 migrated-local.json），那边已经有了就不再复制（接口 1.3）。
@@ -159,7 +173,7 @@ export const PLUGIN_ROUTE = /^[a-z0-9][a-z0-9-]*(?:\/[a-z0-9][a-z0-9-]*){0,3}$/;
  * 插件的一个小窗（接口 1.4，docs/plugin-windows.md）：页面是插件文件夹 web/ 里的一个 html，Cirra 开一个透明、无边框、
  * 置顶的小窗装它。页面里没有网、没有 Tauri 命令，只能经 Cirra 主线给的 window.js 和插件的 sidecar 那一半说话。
  */
-export interface PluginWindowSpec extends PluginWindowLayer, PluginWindowStacking, PluginWindowMinSize {
+export interface PluginWindowSpec extends PluginWindowLayer, PluginWindowStacking, PluginWindowMinSize, PluginWindowDock {
   /** 小写字母、数字、短横线；一个插件最多两个。 */
   id: string;
   title: string;
@@ -190,6 +204,8 @@ export interface PluginTool {
   required?: string[];
   /** 只读的才免确认；不是只读的每次在气泡里问你。 */
   readOnly: boolean;
+  /** 私密的（接口 1.58，以后对外，docs/plugins.md §9.65）：只在你自己在桌面上问时跑，Telegram、微信里没有它；她的回答不给共用记忆。 */
+  private?: boolean;
   /** 回给她的一段文字；抛错等于告诉她出错了（她会照实说）。 */
   run(args: Record<string, unknown>): Promise<string> | string;
 }
@@ -225,6 +241,11 @@ export interface PluginLineKind {
   defaults: string[];
   /** 这种话用什么表情（接口 1.3）。 */
   emotion?: PluginEmotion;
+  /**
+   * 性格版本（接口 1.55，docs/persona-lines.md §4；以后对外）：defaults 写只带插件自己架子的通用句，常用的几种再按性格各备 1–4 句。
+   * Cirra 按当前人设的性格（persona.md 开头那段）挑最近的一版；没写的性格、没写的种类用 defaults。规则和 defaults 一样（60 字、只用 vars 里的 {…}）。
+   */
+  variants?: Partial<Record<Temperament, string[]>>;
 }
 
 export type PluginLevel = "speak" | "show" | "log" | "off";
@@ -239,6 +260,8 @@ export interface PluginSource {
   important?: boolean;
   kinds?: { id: string; label: string; help?: string }[];
   lines?: PluginLineKind[];
+  /** 这个来源的口气说明（接口 1.55；以后对外）：比如「侠气、古风文雅，一听就懂」。以后 Cirra 照人设改写台词时交给模型，让它在这个架子里换性子。最多 200 字。 */
+  tone?: string;
   defaultLevel: PluginLevel;
   whenBusy: "hold" | "drop" | "through";
   /**
@@ -402,7 +425,7 @@ export interface PluginSession {
 }
 
 /** activate(cirra) 拿到的。用它登记的东西，关插件时主线都收回。 */
-export interface CirraHost extends PluginGamesHost, PluginDeedsHost, PluginTokensHost, PluginCharacterHost, PluginVoiceHost, PluginLinksHost, PluginSkyHost, PluginRemindersHost, PluginCloudHost {
+export interface CirraHost extends PluginGamesHost, PluginDeedsHost, PluginTokensHost, PluginCharacterHost, PluginVoiceHost, PluginLinksHost, PluginSkyHost, PluginRemindersHost, PluginCloudHost, PluginToolPageHost, PluginPhoneHost {
   /** 主线的接口版本。 */
   readonly api: string;
   readonly plugin: { readonly id: string; readonly version: string; readonly dir: string };
@@ -498,7 +521,7 @@ export interface CirraHost extends PluginGamesHost, PluginDeedsHost, PluginToken
      */
     add(line: { who: "you" | "her"; text: string; place: string }): void;
   };
-  readonly chat: {
+  readonly chat: PluginDigestHost & {
     /** 她下一句话前面交代一次：「（label：text；……）」。每个会话各算各的，只留一天以内的（接口 1.2）。 */
     aside(label: string, text: string): void;
     /** 开一段单独的对话（接口 1.5，要 "memory": true）。关插件时主线收掉它开的。 */
@@ -537,10 +560,11 @@ export interface CirraHost extends PluginGamesHost, PluginDeedsHost, PluginToken
     /** 递给开着的、写了 clip 的别的插件（1.18，不给自己；要写 contributes.shareText）：最多 4000 字，label 最多 40 字，一分钟 20 次，在 onText 里再递的不递。回递给了几个。 */
     share(text: string, label?: string): number;
   };
+  /** 从邮件插件按条件拿邮件（1.68，plugin-api-mail.ts）。 */ readonly mail: PluginMailHost;
   /** 每日小结（接口 1.7）：今天这一项 +1，晚上给她的材料里写「label：N 次」。label 最多 20 字。 */
   readonly diary: { count(label: string): void };
   /** 插件自己的小窗（接口 1.4）：id 是 plugin.json 的 contributes.windows 里写的。"settings" 是设置网页块（接口 1.34）：只能 post、onMessage、isOpen（写了 settings.page 就是 true），不能 open、close。"dock" 是游戏中心底部那一块（接口 1.39，写了 game.dock），一样。 */
-  readonly windows: {
+  readonly windows: PluginWindowLinks & {
     /** 开（已经开着就拿到前面）。所有插件的小窗同时最多开 4 个：开不了回 false。 */
     open(id: string): boolean;
     close(id: string): void;

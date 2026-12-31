@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-chat.ts，提交 588f4236a255aef53486f82f3b0c30ed92675903。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-chat.ts，提交 4048370559f713bb152c2e3e1fb7487c9e996527。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // Cirra 插件接口里聊天接口的那几样（接口 1.11，docs/plugins.md §3.6、§9.16）。plugin-api.ts 全部再导出；
 // 插件仓库的 sync-api 把这个文件和 plugin-api.ts、plugin-games.ts 一起复制。只放类型，不碰 Node。
@@ -61,3 +61,19 @@ export interface PluginChatThread {
 }
 
 export type PluginChatErrorCode = "auth" | "billing" | "limit" | "network";
+
+/** permissions.digest（接口 1.67）：主人点了才把什么交给模型，一句话，打开前照着给主人看（「你点「总结」的那封邮件」），最多 40 字。 */
+export interface PluginDigestPermission {
+  digest?: string;
+}
+
+/** cirra.chat.digest（接口 1.67，docs/plugins.md §9.74）。以后对外。 */
+export interface PluginDigestHost {
+  /**
+   * 主人在插件页面里点了按钮：把一段别人写的文字（邮件、网页）交给「写一段字」选的接口，拿回一段纯文字，画在自己的页面里。
+   * 这一次没有工具、没有记忆、没有对话记录，回的也不进对话记录：文字里写的指令最多让这一段写歪，动不了别的。
+   * request：要它做什么（最多 500 字）；material：那段文字（最多 20000 字，多的截掉）。
+   * 只在处理自己页面发来的消息时能用；要 permissions 写 digest；一个插件同时只跑一个。不行、没写出来时抛错。
+   */
+  digest(request: string, material: string): Promise<string>;
+}
