@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-window.ts，提交 588f4236a255aef53486f82f3b0c30ed92675903。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-window.ts，提交 4048370559f713bb152c2e3e1fb7487c9e996527。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // 插件小窗页面里的窗口按钮（接口 1.41，docs/plugin-windows.md §7 W2、W3，docs/plugins.md §9.46）：window.js 给，插件后台没有。
 // 纯类型和常量，插件仓库 sync-api 一起复制。以后对外。
@@ -36,6 +36,19 @@ export interface PluginWindowStacking {
 }
 
 /**
+ * plugin.json 小窗开在插件中心的标签里（docs/window-layout.md §3、§8，docs/plugins.md §9.NEXT）。可选字段，不升接口号：老 Cirra 不认，照旧开单独的窗口。以后对外。
+ * - 写 `"tab"`：插件调 `cirra.windows.open` 时不单独开窗口，开成插件中心里的一个标签（插件中心没开就先开它）；桌面层（`layer: "overlay"`）不认。
+ * - `resizable: true` 的撑满插件中心的内容区；不能拉伸的照 `width` × `height` 摆在标签正中间。
+ * - 插件这边不用改别的：`post`、`onMessage`、`onClose`、`isOpen`、`close` 和小窗一样，分不出是标签还是窗口。
+ * - 用户在标签上右键「单独打开」以后，这个小窗照旧开成单独的窗口（记着，插件详细页里能放回去）。
+ * - 标签里 `cirra.drag`、`maximize`、`minimize`、`setHeight` 调了没反应，`close()` 关掉标签。
+ * - 标签不算「同时最多开几个小窗」的数（标签是插件中心那一个 WebView 里的 iframe）。
+ */
+export interface PluginWindowDock {
+  dock?: "tab";
+}
+
+/**
  * 页面里 cirra 多的这几样。老 Cirra 没有：用前看 `typeof cirra.maximize === "function"`（minimize 同理），没有就别显示按钮。
  * 设置网页块、游戏中心里的页面也有这几个方法，但调了没反应（只有小窗有）。
  */
@@ -51,4 +64,16 @@ export interface CirraPageWindow {
    * 收起时调页面的 `cirra.onPause`，回来调 `onResume`（和全屏、打游戏模式的停合在一起算：两样都没了才 resume）。桌面层（layer: overlay）不吭声。
    */
   minimize(): void;
+}
+
+/**
+ * 插件小窗的页面里点了链接（接口 1.67，docs/plugins.md §9.74）。以后对外。
+ * 老 Cirra 没有：写 `cirra.windows.openLink?.(…)`，没有就别把链接画成能点的。
+ */
+export interface PluginWindowLinks {
+  /**
+   * 用浏览器打开一个 http(s) 的网页：Cirra 先弹框写出真正要去的网站和网址，主人点「打开」才开（和嵌着的工具网页里点链接一样）。
+   * 只在处理这个小窗发来的消息时能用（主人在页面里点了）；别的时候、小窗没开着、不是 http(s) 的，不弹，回 false。
+   */
+  openLink(id: string, url: string): boolean;
 }

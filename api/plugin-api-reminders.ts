@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-reminders.ts，提交 588f4236a255aef53486f82f3b0c30ed92675903。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-reminders.ts，提交 4048370559f713bb152c2e3e1fb7487c9e996527。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // 读你设的提醒（接口 1.52 的 cirra.reminders，docs/plugins.md §9.58）：给替她值班的插件（电脑关着时云上提醒你，
 // cirra-plugins 的 docs/cloud-duty.md §5.1）。只读清单，外加一件写的事：别处说过的那一次交回来，到点就不再说。

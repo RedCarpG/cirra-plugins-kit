@@ -1,4 +1,4 @@
-// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-connectors.ts，提交 588f4236a255aef53486f82f3b0c30ed92675903。
+// ⟪复制自 cirra-deskpet⟫ sidecar/src/shared/plugin-api-connectors.ts，提交 4048370559f713bb152c2e3e1fb7487c9e996527。
 // ⟪复制自 cirra-deskpet⟫ 别在这里改：改主线的那份，再在 cirra-plugins-kit 里 npm run sync-api。
 // claude.ai 账号连接器（接口 1.14，docs/plugins.md §9.19）和「改的工具每次问你」（接口 1.53，§9.59）。
 // 2026-12-17 从 plugin-api.ts 拆出来（那边快到 600 行）。纯类型，插件仓库 sync-api 一起复制。
